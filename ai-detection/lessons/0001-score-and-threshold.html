@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레슨 0001 — 탐지기는 점수 하나와 문턱 하나다</title>
+<meta name="index-gloss" content="AI 탐지기는 글마다 점수를 매기고 문턱으로 자른다. 그 문턱이 EFL 학생을 얼마나 억울하게 하는지 직접 계산한다.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">Lesson 0001 · 약 20분 · 탐지의 기본 구조</p>
+  <h1>탐지기는 점수 하나와 문턱 하나다</h1>
+  <p class="standfirst">탐지기를 고르기 전에 탐지기가 어떻게 틀리는지부터 봅니다. 우리 학생은 영어가 모국어가 아닙니다. 그래서 틀리는 방향이 정해져 있습니다.</p>
+</header>
+
+<div class="note mission">
+  <span class="label">이번 레슨에서 얻는 것</span>
+  <p>탐지기 성능 숫자를 받으면 <strong>우리 학생 1,000명 중 몇 명이 억울하게 깃발을 받는지</strong> 계산할 수 있게 됩니다.</p>
+  <p>이 계산은 미션의 첫 번째 성공 기준입니다. 도입 여부를 판단할 때 가장 먼저 쓰는 숫자입니다.</p>
+</div>
+
+<div class="note">
+  <span class="label">읽기 전에</span>
+  <p>새 용어는 <a href="../reference/0000-glossary.html">용어집</a>에 있습니다. 공식은 <a href="../reference/0001-reading-detector-numbers.html">레퍼런스 0001</a>에 모았습니다. 옆에 띄워 두고 읽으세요.</p>
+</div>
+
+<h2>0. 먼저 예측해 보기</h2>
+
+<p>아직 아무것도 배우지 않았습니다. 그래도 답을 골라 보세요. 틀린 예측 뒤에 배운 것이 더 오래 남습니다.</p>
+
+<div class="quiz" data-quiz>
+  <h3>예측 · 한 문항</h3>
+  <div class="q" data-answer="0">
+    <p class="stem">사람이 직접 쓴 글 중에서 탐지기가 AI 글로 잘못 판정하기 쉬운 글은?</p>
+    <div class="opts">
+      <button class="opt">어휘가 단순하고 문장이 짧은 학생 글</button>
+      <button class="opt">어휘가 화려하고 문장이 긴 학생의 글</button>
+      <button class="opt">주제에서 자꾸만 벗어나는 학생들의 글</button>
+      <button class="opt">맞춤법 실수가 무척 많은 학생들의 글</button>
+    </div>
+    <div class="why">
+      어휘가 단순한 글입니다. 2절에서 이유를 봅니다. 많은 탐지기는 "예상하기 쉬운 글"을 AI 글로 봅니다. 단순한 어휘는 예상하기 쉽습니다. 그리고 EFL 학생의 글은 대개 어휘가 단순합니다.
+    </div>
+  </div>
+  <div class="score"></div>
+</div>
+
+<h2>1. 탐지기는 점수를 매기고 문턱으로 자릅니다</h2>
+
+<p><a href="../reference/0000-glossary.html#detector">탐지기</a>(detector)는 글 하나를 받아 숫자 하나를 내는 프로그램입니다. 이 숫자를 <a href="../reference/0000-glossary.html#score">점수</a>(score)라고 부릅니다.</p>
+
+<p>점수만으로는 판정이 나오지 않습니다. 누군가 선을 하나 그어야 합니다. 이 선이 <a href="../reference/0000-glossary.html#threshold">문턱</a>(threshold)입니다. 문턱 한쪽은 "AI", 다른 쪽은 "사람"으로 판정합니다.</p>
+
+<p>판정은 두 가지로 틀립니다.</p>
+
+<div class="scroll-x">
+<table>
+  <tr><th></th><th>탐지기가 "AI"라고 함</th><th>탐지기가 "사람"이라고 함</th></tr>
+  <tr><td><strong>실제로 AI가 씀</strong></td><td>잡아냄</td><td>놓침</td></tr>
+  <tr><td><strong>실제로 학생이 씀</strong></td><td><strong>억울한 깃발</strong></td><td>맞게 넘어감</td></tr>
+</table>
+</div>
+
+<p>비율 두 개로 이 표를 요약합니다.</p>
+
+<ul>
+  <li><a href="../reference/0000-glossary.html#tpr">TPR</a>(true positive rate)은 AI 글 중에서 잡아낸 비율입니다.</li>
+  <li><a href="../reference/0000-glossary.html#fpr">FPR</a>(false positive rate)은 학생 글 중에서 억울한 깃발을 받은 비율입니다.</li>
+</ul>
+
+<p>문턱을 옮기면 두 비율이 <strong>함께</strong> 움직입니다. 하나만 좋게 만들 수는 없습니다. 3절의 시뮬레이터에서 직접 확인합니다.</p>
+
+<h2>2. 점수의 대표적인 예: 퍼플렉서티</h2>
+
+<p>점수를 만드는 방법은 여러 가지입니다. 가장 기본이 되는 것은 <a href="../reference/0000-glossary.html#perplexity">퍼플렉서티</a>(perplexity)입니다.</p>
+
+<p>언어 모델은 글을 한 단어씩 읽으며 다음 단어를 예측합니다. 퍼플렉서티는 언어 모델이 이 글의 다음 단어에 얼마나 놀랐는지의 평균입니다. 낮으면 예상하기 쉬운 글입니다.</p>
+
+<p>예를 들어 <em>"I like to play soccer with my ___"</em> 다음에는 <em>friends</em>가 쉽게 예상됩니다. 이런 단어가 이어지면 퍼플렉서티가 낮아집니다.</p>
+
+<p>LLM은 가장 그럴듯한 단어를 고르도록 만들어졌습니다. 그래서 LLM이 쓴 글은 퍼플렉서티가 낮은 편입니다. 퍼플렉서티 방식 탐지기는 <strong>점수가 문턱보다 낮으면 AI</strong>로 판정합니다.</p>
+
+<p>Binoculars는 이 방식을 다듬은 오픈소스 탐지기입니다. 퍼플렉서티를 다른 값으로 나눠 보정합니다 (<a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a>). 보정의 이유는 레슨 0002에서 봅니다.</p>
+
+<h2>3. EFL 학생의 글도 퍼플렉서티가 낮습니다</h2>
+
+<p>Liang 등은 탐지기 7개에 TOEFL 에세이 91편을 넣었습니다. 모두 비원어민 학생이 직접 쓴 글입니다 (<a href="https://arxiv.org/abs/2304.02819">Liang et al. 2023</a>).</p>
+
+<div class="scroll-x">
+<table>
+  <tr><th>결과 (논문에서 인용)</th><th class="n">값</th></tr>
+  <tr><td>TOEFL 에세이의 평균 FPR</td><td class="n">61.22%</td></tr>
+  <tr><td>탐지기 하나 이상이 깃발을 단 에세이</td><td class="n">89 / 91 (97.80%)</td></tr>
+  <tr><td>탐지기 7개 모두가 깃발을 단 에세이</td><td class="n">18 / 91 (19.78%)</td></tr>
+  <tr><td>미국 8학년 에세이의 어휘를 단순하게 고쳐 쓴 뒤 FPR</td><td class="n">5.19% → 56.65%</td></tr>
+</table>
+</div>
+
+<p>저자들은 원인으로 퍼플렉서티를 지목합니다. 모두에게 깃발을 받은 에세이는 퍼플렉서티가 유의하게 낮았습니다. 원어민 글도 어휘를 단순하게 바꾸자 깃발이 늘었습니다.</p>
+
+<p>아래 시뮬레이터로 이 상황을 재현합니다. 분포 세 개는 <strong>설명을 위해 제가 만든 합성 분포</strong>입니다. 실제 탐지기의 측정값이 아닙니다.</p>
+
+<div class="widget tsim" data-tsim data-min="0.5" data-max="4.5" data-start="2.2" data-step="0.05"
+  data-groups='[
+    {"key":"ai",  "label":"AI 글",      "mu":1.8, "sd":0.35, "ai":true},
+    {"key":"nat", "label":"원어민 학생", "mu":3.0, "sd":0.45},
+    {"key":"efl", "label":"EFL 학생",   "mu":2.3, "sd":0.45, "toggle":true}
+  ]'>
+  <h3>문턱을 움직여 보세요</h3>
+  <p class="caption">빨간 영역에 들어간 글은 AI로 판정됩니다. 먼저 원어민 학생만 보고 문턱을 정하세요. 그다음 EFL 학생 분포를 켭니다.</p>
+</div>
+
+<p>해 볼 것은 둘입니다.</p>
+
+<ol>
+  <li>원어민 학생의 억울한 비율이 5% 아래가 되도록 문턱을 맞춥니다. 그 상태에서 EFL 분포를 켜고 EFL 학생의 억울한 비율을 읽습니다.</li>
+  <li>EFL 학생의 억울한 비율을 5% 아래로 내립니다. 이때 AI 글을 몇 %나 잡는지 읽습니다.</li>
+</ol>
+
+<p>두 번째에서 잡아낸 비율이 크게 떨어집니다. 원어민 기준으로 맞춘 문턱은 EFL 학생에게 그대로 쓸 수 없습니다.</p>
+
+<h2>4. 억울한 학생 수를 세어 봅니다</h2>
+
+<p>교사가 보는 것은 비율이 아니라 깃발 하나하나입니다. 그래서 비율을 사람 수로 바꿔야 합니다.</p>
+
+<p>가정을 세웁니다. 학생 1,000명 중 100명이 AI로 과제를 썼습니다. 탐지기의 TPR은 90%, FPR은 5%입니다. 이 숫자들은 연습용 가정입니다.</p>
+
+<div class="drill" data-drill>
+  <h3>계산 · 네 칸</h3>
+  <div class="row" data-answer="45" data-tol="0.5">
+    <span class="ask">직접 쓴 900명 중 억울한 깃발</span>
+    <input type="text">
+    <span class="unit">명</span>
+    <span class="mark"></span>
+    <div class="hint">900 × 0.05 = 45. FPR은 직접 쓴 학생에게만 곱합니다.</div>
+  </div>
+  <div class="row" data-answer="90" data-tol="0.5">
+    <span class="ask">AI를 쓴 100명 중 잡힌 학생</span>
+    <input type="text">
+    <span class="unit">명</span>
+    <span class="mark"></span>
+    <div class="hint">100 × 0.90 = 90.</div>
+  </div>
+  <div class="row" data-answer="33.3" data-tol="0.2">
+    <span class="ask">깃발 중 억울한 깃발의 비율</span>
+    <input type="text">
+    <span class="unit">%</span>
+    <span class="mark"></span>
+    <div class="hint">45 ÷ (45 + 90) = 33.3%. 깃발 세 개 중 하나가 억울합니다.</div>
+  </div>
+  <div class="row" data-answer="66.7" data-tol="0.2">
+    <span class="ask">EFL 학생의 FPR이 20%라면 그 비율은</span>
+    <input type="text">
+    <span class="unit">%</span>
+    <span class="mark"></span>
+    <div class="hint">900 × 0.20 = 180. 180 ÷ (180 + 90) = 66.7%. 깃발 세 개 중 둘이 억울합니다.</div>
+  </div>
+  <div class="actions"><button class="ghost" data-reveal>정답 보기</button></div>
+</div>
+
+<p>세 번째 칸의 값을 <a href="../reference/0000-glossary.html#false-flag-share">억울한 깃발 비율</a>이라고 부르겠습니다. 이 값은 탐지기만으로 정해지지 않습니다. AI를 쓰는 학생이 적을수록 커집니다. 공식은 <a href="../reference/0001-reading-detector-numbers.html">레퍼런스 0001</a>에 있습니다.</p>
+
+<div class="note">
+  <span class="label">여기서부터는 추론입니다</span>
+  <p>아래는 위 자료를 우리 미션에 이어 붙인 제 판단입니다. 논문이 직접 말한 내용이 아닙니다.</p>
+  <p>첫째, 탐지기를 평가할 때 "정확도" 하나로 보면 안 됩니다. <strong>낮은 FPR로 문턱을 고정하고, 그때의 TPR</strong>을 봐야 합니다. RAID 벤치마크도 FPR 5%로 고정해 비교합니다 (<a href="https://arxiv.org/abs/2405.07940">Dugan et al. 2024</a>).</p>
+  <p>둘째, FPR은 <strong>우리 학생 글로, 학년별로</strong> 재야 합니다. 초등생 글은 TOEFL 에세이보다 어휘가 더 단순할 것입니다. 그렇다면 FPR은 더 높을 수 있습니다. 이 추측은 아직 검증하지 않았습니다.</p>
+</div>
+
+<h2>5. 꺼내 보기</h2>
+
+<div class="quiz" data-quiz>
+  <h3>복습 · 두 문항</h3>
+  <div class="q" data-answer="0">
+    <p class="stem">퍼플렉서티 방식 탐지기에서 문턱을 낮은 점수 쪽으로 옮겼습니다. 무엇이 일어납니까?</p>
+    <div class="opts">
+      <button class="opt">억울한 학생과 잡힌 AI가 함께 준다</button>
+      <button class="opt">억울한 학생은 줄고 잡힌 AI는 는다</button>
+      <button class="opt">억울한 학생은 늘고 잡힌 AI는 준다</button>
+    </div>
+    <div class="why">문턱이 낮아지면 AI 판정 영역이 좁아집니다. 학생 글도 AI 글도 덜 걸립니다. FPR과 TPR은 같은 방향으로 움직입니다.</div>
+  </div>
+  <div class="q" data-answer="2">
+    <p class="stem">탐지기 업체가 "정확도 99%"라고 소개합니다. 미션에 비추어 가장 먼저 물을 것은?</p>
+    <div class="opts">
+      <button class="opt">어떤 언어 모델을 기반으로 한 탐지기</button>
+      <button class="opt">탐지를 한 번 할 때 비용은 얼마인가</button>
+      <button class="opt">어떤 집단에서 잰 거짓 양성 비율인가</button>
+    </div>
+    <div class="why">우리 학생은 EFL 학생입니다. 원어민 글에서 잰 FPR은 우리에게 맞지 않습니다. Liang et al.에서 같은 탐지기들이 집단에 따라 크게 달랐습니다.</div>
+  </div>
+  <div class="score"></div>
+</div>
+
+<hr>
+
+<p class="next-up"><strong>읽을 것 하나.</strong> <a href="https://arxiv.org/abs/2304.02819">Liang et al. (2023), <em>GPT detectors are biased against non-native English writers</em></a>입니다. 본문이 짧습니다. Figure 1과 2만 봐도 오늘 내용이 다 들어 있습니다.</p>
+
+<p class="next-up"><strong>다음.</strong> 레슨 0002는 <strong>탐지기 지도</strong>입니다. 제로샷 탐지기, 분류기, 상용 API가 각각 무엇을 필요로 하는지 봅니다. Binoculars가 퍼플렉서티를 왜 보정하는지도 여기서 봅니다.</p>
+
+<div class="ask-teacher">
+  <span class="label">막히면 물어보세요</span>
+  저는 이 과정의 교사입니다. 흐릿한 곳이 있으면 바로 물어보세요. 오늘 헷갈리기 쉬운 곳은 <strong>문턱을 옮길 때 두 비율이 어느 쪽으로 움직이는지</strong>입니다. 질문하기 전에 시뮬레이터에서 먼저 예측하고 확인해 보세요.
+</div>
+
+<div class="footer">
+  <h3>이어지는 곳</h3>
+  <ul>
+    <li><a href="../reference/0000-glossary.html">레퍼런스 0000 — 용어집</a></li>
+    <li><a href="../reference/0001-reading-detector-numbers.html">레퍼런스 0001 — 탐지기 숫자 읽는 법</a></li>
+    <li><a href="https://github.com/eatingbug/study/blob/main/ai-detection/MISSION.md">MISSION — 왜 이것을 배우는가</a></li>
+    <li><a href="https://github.com/eatingbug/study/blob/main/ai-detection/RESOURCES.md">RESOURCES — 오늘 쓴 자료</a></li>
+  </ul>
+
+  <h3>글감</h3>
+  <p>"TPR 90%, FPR 5%인 탐지기도 깃발 세 개 중 하나는 억울하다. EFL 학생이라면 셋 중 둘이다." 계산 한 줄과 Liang et al.의 표 하나로 끝나는 글입니다.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/threshold-sim.js"></script>
+
+</body>
+</html>

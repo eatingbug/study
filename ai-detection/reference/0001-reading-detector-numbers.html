@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 0001 — 탐지기 숫자 읽는 법</title>
+<meta name="index-gloss" content="TPR·FPR·억울한 깃발 비율의 공식, 업체 주장을 받았을 때 물을 질문, 그리고 인용할 수 있는 공개 숫자.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">Reference 0001 · 레슨 0001에서</p>
+  <h1>탐지기 숫자 읽는 법</h1>
+  <p class="standfirst">탐지기 성능 숫자를 받았을 때 펴 보는 문서입니다. 공식 셋, 질문 넷, 인용할 숫자 몇 개가 있습니다.</p>
+</header>
+
+<h2>1. 판정표</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th></th><th>깃발 (AI 판정)</th><th>깃발 없음 (사람 판정)</th></tr>
+  <tr><td><strong>AI가 씀</strong> (A명)</td><td>잡아냄 = A × TPR</td><td>놓침 = A × (1 − TPR)</td></tr>
+  <tr><td><strong>학생이 씀</strong> (H명)</td><td>억울한 깃발 = H × FPR</td><td>맞게 넘어감 = H × (1 − FPR)</td></tr>
+</table>
+</div>
+
+<h2>2. 공식</h2>
+
+<div class="formula">
+  <span class="lead">TPR</span> = 잡아냄 ÷ A<br>
+  <span class="lead">FPR</span> = 억울한 깃발 ÷ H<br>
+  <span class="lead">억울한 깃발 비율</span> = H·FPR ÷ (H·FPR + A·TPR)
+</div>
+
+<p>예: 1,000명 중 A=100, H=900, TPR 90%, FPR 5%. 억울한 깃발 45명, 잡아냄 90명이다. 억울한 깃발 비율은 33.3%다.</p>
+
+<p>문턱 방향: 퍼플렉서티 방식은 <strong>점수 &lt; 문턱이면 AI</strong>다. 문턱을 낮추면 TPR과 FPR이 함께 준다. 높이면 함께 는다.</p>
+
+<h2>3. 업체 주장을 받으면 묻는 것</h2>
+
+<ol>
+  <li><strong>어떤 집단에서 잰 FPR인가?</strong> EFL 학생, 학년별 값이 있는가.</li>
+  <li><strong>어떤 FPR에서의 TPR인가?</strong> "정확도" 하나는 문턱을 숨긴다.</li>
+  <li><strong>문서 단위인가, 문장 단위인가?</strong> 두 값은 다르다.</li>
+  <li><strong>다시 쓰기·문법 교정을 거친 글에서도 쟀는가?</strong></li>
+</ol>
+
+<h2>4. 인용할 수 있는 공개 숫자</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th>숫자</th><th>출처</th></tr>
+  <tr><td>탐지기 7개, TOEFL 에세이 91편의 평균 FPR 61.22%. 97.80%가 탐지기 하나 이상에서 깃발.</td>
+      <td><a href="https://arxiv.org/abs/2304.02819">Liang et al. 2023</a></td></tr>
+  <tr><td>미국 8학년 에세이의 어휘를 단순하게 바꾸자 FPR 5.19% → 56.65%.</td>
+      <td><a href="https://arxiv.org/abs/2304.02819">Liang et al. 2023</a></td></tr>
+  <tr><td>도구 14개를 시험한 결과 "neither accurate nor reliable".</td>
+      <td><a href="https://arxiv.org/abs/2306.15666">Weber-Wulff et al. 2023</a></td></tr>
+  <tr><td>RAID는 FPR을 5%로 고정하고 정확도를 비교한다.</td>
+      <td><a href="https://arxiv.org/abs/2405.07940">Dugan et al. 2024</a></td></tr>
+  <tr><td>Binoculars: FPR 0.01%에서 ChatGPT 생성 글의 90% 이상 탐지 (논문 보고값).</td>
+      <td><a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a></td></tr>
+  <tr><td>Turnitin: AI 비율 1~19% 결과는 별표 처리 (업체 문서).</td>
+      <td><a href="https://help.turnitin.com/ai-writing-detection.htm">Turnitin 도움말</a></td></tr>
+  <tr><td>OpenAI 분류기: 2023-07-20 정확도가 낮아 중단.</td>
+      <td><a href="https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/">OpenAI 공지</a></td></tr>
+</table>
+</div>
+
+<div class="footer">
+  <h3>이어지는 곳</h3>
+  <ul>
+    <li><a href="../lessons/0001-score-and-threshold.html">레슨 0001 — 탐지기는 점수 하나와 문턱 하나다</a></li>
+    <li><a href="0000-glossary.html">레퍼런스 0000 — 용어집</a></li>
+  </ul>
+</div>
+
+</body>
+</html>
