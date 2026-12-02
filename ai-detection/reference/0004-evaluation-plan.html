@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 0004 — 평가 계획</title>
+<meta name="index-gloss" content="무엇을 어떤 순서로 재고, 어떤 숫자가 나오면 도입하는가. 판정 규칙을 먼저 정하고 측정에 들어간다.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">Reference 0004 · 작업 문서</p>
+  <h1>평가 계획</h1>
+  <p class="standfirst">무엇을 어떤 순서로 재는지, 그리고 어떤 숫자가 나오면 도입하는지를 적은 문서다. 측정에 들어가기 전에 판정 규칙을 먼저 정한다.</p>
+</header>
+
+<div class="note mission">
+  <span class="label">이 문서의 쓰임</span>
+  <p>사내에서 "AI 탐지를 도입할까"를 논의할 때 펴는 문서다. 순서와 중단 조건을 미리 정해 두면 중간에 숫자를 보고 기준을 바꾸는 일을 막는다.</p>
+  <p>근거가 된 자료는 <a href="0003-efl-method-choice.html">레퍼런스 0003</a>과 <a href="https://github.com/eatingbug/study/blob/main/ai-detection/RESOURCES.md">RESOURCES</a>에 있다.</p>
+</div>
+
+<h2>1. 전제</h2>
+
+<p>무엇을 사실로 두고 무엇을 가정했는지 나눈다. 가정이 틀리면 결론도 바뀐다.</p>
+
+<div class="scroll-x">
+<table>
+  <tr><th>항목</th><th>값</th><th>지위</th></tr>
+  <tr><td>대상 학생</td><td>한국 초등·중고등 EFL 학습자</td><td>확정</td></tr>
+  <tr><td>결과의 용도</td><td>교사용 참고 신호. 자동 처분 없음</td><td>확정 (<a href="https://github.com/eatingbug/study/blob/main/ai-detection/MISSION.md">MISSION</a>)</td></tr>
+  <tr><td>학생이 쓰는 서비스</td><td>무료 티어 ChatGPT · Gemini</td><td><strong>가정</strong> (보호자 가입)</td></tr>
+  <tr><td>그 서비스가 주는 모델</td><td>GPT-5.6 Luna · Gemini 4 Auto</td><td>확정 (벤더 문서)</td></tr>
+  <tr><td>학생이 프런티어 모델을 쓴다</td><td>아니다</td><td><strong>가정</strong> (유료 전환 없음)</td></tr>
+  <tr><td>뤼튼 등 국내 서비스</td><td>미확인</td><td><strong>구멍</strong> · 2절 0단계</td></tr>
+  <tr><td>비교 대상 탐지기</td><td>Binoculars, <code>ai_anticheat</code></td><td>확정</td></tr>
+</table>
+</div>
+
+<h2>2. 판정 규칙을 먼저 정한다</h2>
+
+<p>깃발 하나의 증거 강도는 <a href="0000-glossary.html#likelihood-ratio">Λ+</a> = TPR ÷ FPR 이다. 필요한 값은 두 가지가 정한다. 깃발을 무엇에 쓰는지가 τ이고, AI 사용률이 π다.</p>
+
+<div class="formula">
+  <span class="lead">Λ+req</span> = 확신 오즈 ÷ 사전 오즈<br>
+  <span class="lead">확신 오즈</span> = τ ÷ (1−τ)<br>
+  <span class="lead">사전 오즈</span> = π ÷ (1−π)
+</div>
+
+<div class="scroll-x">
+<table>
+  <tr><th>깃발의 용도</th><th class="n">τ</th><th class="n">π=10%</th><th class="n">π=20%</th><th class="n">π=30%</th><th class="n">π=50%</th></tr>
+  <tr><td>검토 순서만 바꾼다</td><td class="n">0.50</td><td class="n">9.0</td><td class="n">4.0</td><td class="n"><strong>2.3</strong></td><td class="n">1.0</td></tr>
+  <tr><td>교사에게 "확인 필요" 표시</td><td class="n">0.80</td><td class="n">36.0</td><td class="n">16.0</td><td class="n"><strong>9.3</strong></td><td class="n">4.0</td></tr>
+  <tr><td>보호자 상담의 근거</td><td class="n">0.90</td><td class="n">81.0</td><td class="n">36.0</td><td class="n">21.0</td><td class="n">9.0</td></tr>
+  <tr><td>성적·징계의 근거</td><td class="n">0.95</td><td class="n">171.0</td><td class="n">76.0</td><td class="n">44.3</td><td class="n">19.0</td></tr>
+</table>
+</div>
+
+<p>공식은 <a href="https://doi.org/10.21203/rs.3.rs-10547782/v1">Khan 2026</a>의 Proposition 1이다. 동료 심사를 거치지 않은 프리프린트다.</p>
+
+<div class="verdict ok">
+  <b>미션이 이 표의 어느 줄에 있는지가 전부다.</b> 우리 결과는 교사용 참고 신호다. 맨 아래 줄이 아니라 위쪽 두 줄이다.
+</div>
+
+<p>참고로 현재 추정값은 이렇다. 작은 티어 모델에서 Binoculars가 Λ+ 약 64, 학습형 분류기가 약 99다. 프런티어 모델이면 7~14로 떨어진다. 모두 다른 모델에서 잰 값을 옮긴 추정이고 실측이 아니다.</p>
+
+<p>위쪽 두 줄의 기준은 π가 20%만 돼도 4.0과 16.0이다. 추정값이 맞다면 여유 있게 넘는다. <strong>맨 아래 줄을 목표로 잡으면 넘지 못한다.</strong></p>
+
+<h2>3. 측정 순서</h2>
+
+<p>싸고 결정적인 것부터 한다. 각 단계에 중단 조건을 붙인다.</p>
+
+<div class="scroll-x">
+<table>
+  <tr><th>단계</th><th>재는 것</th><th>드는 것</th><th>중단 조건</th></tr>
+  <tr><td><strong>0</strong></td>
+      <td>뤼튼 등 국내 서비스가 어떤 모델을 주는지</td>
+      <td>계정 하나, 반나절</td>
+      <td>프런티어 모델이면 2절 추정치를 전부 낮춘다</td></tr>
+  <tr><td><strong>1</strong></td>
+      <td><strong>과제 단위 AI 사용률 π</strong></td>
+      <td>사내 데이터 분석</td>
+      <td>—</td></tr>
+  <tr><td><strong>2</strong></td>
+      <td>평가셋 구축 (4절)</td>
+      <td>가장 큰 작업</td>
+      <td>—</td></tr>
+  <tr><td><strong>3</strong></td>
+      <td>Binoculars의 집단별 FPR</td>
+      <td>GPU 1시간 미만</td>
+      <td>어느 학년에서도 목표 FPR을 못 맞추면 중단</td></tr>
+  <tr><td><strong>4</strong></td>
+      <td>두 탐지기의 집단별·모델별 Λ+</td>
+      <td>GPU 수 시간</td>
+      <td>둘 다 Λ+req 미달이면 도입하지 않는다</td></tr>
+  <tr><td><strong>5</strong></td>
+      <td>번역·교정·다시 쓰기에서의 변화</td>
+      <td>평가셋 재사용</td>
+      <td>—</td></tr>
+  <tr><td><strong>6</strong></td>
+      <td>판정과 교사 화면 문구</td>
+      <td>—</td>
+      <td>—</td></tr>
+</table>
+</div>
+
+<p>0단계와 1단계가 가장 싸고 가장 크게 움직인다. π를 10%에서 30%로 고치면 기준이 4분의 1로 내려간다.</p>
+
+<h2>4. 평가셋 설계</h2>
+
+<h3>사람 글</h3>
+
+<p>우리 학생의 실제 과제다. <strong>학년과 영어 수준으로 층을 나눈다.</strong> 집단별 FPR을 따로 재야 하기 때문이다. 공개 말뭉치로 대신할 수 없다. 한국 초등 EFL 자료는 존재하지 않는다 (<a href="0003-efl-method-choice.html">레퍼런스 0003</a> 5절).</p>
+
+<h3>AI 글 — 경로 셋을 모두 넣는다</h3>
+
+<div class="scroll-x">
+<table>
+  <tr><th>경로</th><th>무엇인가</th><th>탐지기가 겨냥하는가</th></tr>
+  <tr><td><strong>생성</strong></td><td>AI가 처음부터 써 준다</td><td>그렇다</td></tr>
+  <tr><td><strong>교정</strong></td><td>학생이 쓰고 AI가 다듬는다</td><td>아니다</td></tr>
+  <tr><td><strong>번역</strong></td><td>학생이 한국어로 쓰고 기계가 옮긴다</td><td>아니다</td></tr>
+</table>
+</div>
+
+<div class="verdict bad">
+  <b>번역 경로를 빠뜨리면 안 된다.</b> 서울 중·고생 26,531명 조사에서 영어 과목 AI 사용의 최다 활동이 번역 요청이었다.
+</div>
+
+<p>출처는 <a href="https://webzine.serii.re.kr/">서울교육연구정보원</a>의 2025년 7월 조사다. 영어는 AI를 쓴 과목 중 2위였다. 고교 영어에서는 "이해 수준" 활동이 24.2%로 가장 많았다.</p>
+
+<p>경로마다 라벨이 다르다. <strong>교정과 번역을 "AI 글"로 볼지가 정책 결정이다.</strong> 사내 <code>ai_anticheat</code>는 <code>proofread_ai</code>를 AI로 분류했다. 그 선택이 교사 화면 문구를 바꾼다.</p>
+
+<h3>생성 모델</h3>
+
+<p>1절 가정에 따라 무료 티어로 고정한다. GPT-5.6 Luna와 Gemini 4 Auto다. 0단계 결과에 따라 국내 서비스를 추가한다.</p>
+
+<h3>라벨 확보</h3>
+
+<p>추측하지 않는다. <a href="https://arxiv.org/abs/2611.12487">PISA 2025 연구</a>의 설계를 빌린다. 키 입력과 붙여넣기를 기록해 정답을 직접 확보했다. 독일 중등 15세 학생 2,429명이 대상이었고, 우리 대상에 나이가 가장 가깝다.</p>
+
+<h2>5. 비용</h2>
+
+<p>Binoculars는 Falcon-7B 두 개를 올린다. 가중치만 약 28.9GB라 A10 24GB에는 들어가지 않는다.</p>
+
+<div class="scroll-x">
+<table>
+  <tr><th>가동 방식</th><th class="n">비용</th></tr>
+  <tr><td>배치 처리 · 5,000편 1회 (koreacentral, A100 80GB)</td><td class="n">약 2,000원</td></tr>
+  <tr><td>배치 처리 · 월 10,000편</td><td class="n">약 3,000~4,700원</td></tr>
+  <tr><td><strong>상시 대기 엔드포인트</strong></td><td class="n"><strong>월 525만원</strong></td></tr>
+</table>
+</div>
+
+<p>Azure ML batch endpoint에 AmlCompute <code>min_nodes=0</code>을 쓴다. 유휴 비용이 0이 된다. managed online endpoint는 요청이 없어도 과금된다.</p>
+
+<p>처리량은 <a href="https://arxiv.org/abs/2509.26189">VietBinoculars</a>의 실측에서 보정한 추정치다. Falcon 쌍의 공개 실측값은 없다. 3단계에서 직접 재면 확정된다.</p>
+
+<p><strong>리전은 비용으로 정하지 않는다.</strong> eastus가 26% 싸지만 학생 글을 해외로 보내는 문제다. 법무·보안 검토가 먼저다.</p>
+
+<h2>6. 미결 항목</h2>
+
+<ol>
+  <li>뤼튼 등 국내 서비스의 현재 연결 모델. 초등학생이 쓸 수 있는 유일한 경로다.</li>
+  <li>과제 단위 π. 전국 설문의 주간 이용률은 상한일 뿐이다.</li>
+  <li>GPT-5.6 Luna와 Gemini 4 Auto에서의 탐지 성능. 공개 실측이 없다.</li>
+  <li><code>ai_anticheat</code> 음성 표본 224,406편의 구성. 한국 초·중등 EFL 글이 몇 편인가.</li>
+  <li>교정과 번역을 어떤 라벨로 둘 것인가. 기술이 아니라 정책이다.</li>
+  <li>번역문을 탐지기가 얼마나 잡는가. 관련 연구를 찾지 못했다.</li>
+</ol>
+
+<div class="footer">
+  <h3>이어지는 곳</h3>
+  <ul>
+    <li><a href="0003-efl-method-choice.html">레퍼런스 0003 — EFL 방법 선택</a></li>
+    <li><a href="0001-reading-detector-numbers.html">레퍼런스 0001 — 탐지기 숫자 읽는 법</a></li>
+    <li><a href="0000-glossary.html">레퍼런스 0000 — 용어집</a></li>
+    <li><a href="../lessons/0003-whose-baseline.html">레슨 0003 — EFL 학생에게 맞는 방법 고르기</a></li>
+  </ul>
+</div>
+
+</body>
+</html>
