@@ -16,7 +16,7 @@
 - [Binoculars README](https://github.com/ahans30/Binoculars)
   BSD-3-Clause. 문턱은 Falcon-7B / Falcon-7B-Instruct 쌍으로 정함. "academic purposes only", "should not be considered as a consumer product", 사람 감독 없이 쓰지 말 것. 논문 5.2절에 EssayForum ESL 에세이 실험(원본·교정본 모두 99.67%). Use for: 도입 판단의 저자 경고, EFL 1차 근거.
 - [Model card: openai-community/roberta-base-openai-detector](https://huggingface.co/openai-community/roberta-base-openai-detector)
-  GPT-2 1.5B 출력으로 미세조정한 RoBERTa-base. MIT. ChatGPT 글에 쓰지 말 것, 학생 부정행위 고발에 쓰지 말 것. Use for: 지도학습 분류기의 한계 사례.
+  GPT-2 1.5B 출력으로 미세조정한 RoBERTa-base. MIT. 카드는 Hugging Face 팀이 씀. ChatGPT 글에 쓰지 말 것, 부정행위 고발("undergraduates")에 쓰지 말 것. Use for: 지도학습 분류기의 한계 사례.
 
 ### 평가·벤치마크
 - [Paper: Dugan et al. (2024), "RAID" (ACL 2024)](https://arxiv.org/abs/2405.07940) · [code](https://github.com/liamdugan/raid) · [leaderboard](https://raid-bench.xyz/leaderboard)

@@ -71,7 +71,7 @@
 
 <ul>
   <li>제로샷: RAID에서 Binoculars의 정확도는 동의어 공격에 79.6에서 43.5로 떨어졌습니다 (<a href="https://arxiv.org/abs/2405.07940">Dugan et al. 2024</a>, Table 6).</li>
-  <li>분류기: 0절의 예측 문항이 이 약점입니다. OpenAI도 자사 GPT-2 탐지기를 ChatGPT 글에 쓰지 말라고 적었습니다 (<a href="https://huggingface.co/openai-community/roberta-base-openai-detector">모델 카드</a>).</li>
+  <li>분류기: 0절의 예측 문항이 이 약점입니다. OpenAI의 GPT-2 탐지기 <a href="https://huggingface.co/openai-community/roberta-base-openai-detector">모델 카드</a>도 ChatGPT 글에 쓰지 말라고 권합니다. 이 카드는 Hugging Face 팀이 썼습니다.</li>
   <li>상용 API: 도구 14개를 시험한 연구는 "neither accurate nor reliable"이라고 결론지었습니다 (<a href="https://arxiv.org/abs/2306.15666">Weber-Wulff et al. 2023</a>).</li>
 </ul>
 
@@ -84,13 +84,13 @@
 <p>Binoculars는 기준선 하나로 퍼플렉서티를 나눕니다. 이 기준선이 <a href="../reference/0000-glossary.html#cross-perplexity">교차 퍼플렉서티</a>(cross-perplexity)입니다. 언어 모델 두 개를 써서 계산합니다.</p>
 
 <div class="formula">
-  <span class="lead">Binoculars 점수</span> = 퍼플렉서티 ÷ 교차 퍼플렉서티<br>
+  <span class="lead">Binoculars 점수</span> = log 퍼플렉서티 ÷ log 교차 퍼플렉서티<br>
   <span class="lead">판정</span> 점수가 문턱보다 낮으면 AI
 </div>
 
 <div class="note">
   <span class="label">제가 단순하게 바꾼 설명입니다</span>
-  <p>교차 퍼플렉서티는 "이 문맥에서 LLM이 쓴 글이라면 이만큼 놀랍다"는 기준선으로 읽을 수 있습니다. 낯선 주제면 기준선도 함께 높아집니다. 정확한 정의는 논문의 식 3·4와 <a href="../reference/0002-detector-map.html">레퍼런스 0002</a>에 있습니다. 논문은 두 값 모두 로그 값을 씁니다.</p>
+  <p>교차 퍼플렉서티는 "이 문맥에서 LLM이 쓴 글이라면 이만큼 놀랍다"는 기준선으로 읽을 수 있습니다. 낯선 주제면 기준선도 함께 높아집니다. 정확한 정의는 논문의 식 3·4와 <a href="../reference/0002-detector-map.html">레퍼런스 0002</a>에 있습니다. 아래 계산에서는 두 값을 이미 로그로 바꾼 값이라고 보고 그대로 나눕니다.</p>
 </div>
 
 <p>아래 숫자는 <strong>설명을 위해 제가 만든 합성 값</strong>입니다. 퍼플렉서티 방식의 문턱은 2.5로 둡니다. 2.5보다 낮으면 AI로 판정합니다.</p>
@@ -142,7 +142,7 @@
   <p>셋째, 상용 API는 학생 글을 회사 밖으로 보냅니다. 개인정보 검토가 먼저 필요합니다. 그래서 로컬에서 돌리는 제로샷 탐지기부터 평가하는 것이 순서에 맞습니다.</p>
 </div>
 
-<p>두 오픈소스 저장소도 사람의 판단을 요구합니다. Binoculars README는 "should not be considered as a consumer product"라고 적었습니다. 사람의 감독 없이 쓰지 말라고도 적었습니다 (<a href="https://github.com/ahans30/Binoculars">README</a>). OpenAI 모델 카드는 학생의 부정행위를 고발하는 데 쓰지 말라고 경고합니다. 우리 미션이 결과를 "교사용 참고 신호"로 둔 이유와 같습니다.</p>
+<p>두 오픈소스 저장소도 사람의 판단을 요구합니다. Binoculars README는 "should not be considered as a consumer product"라고 적었습니다. 사람의 감독 없이 쓰지 말라고도 적었습니다 (<a href="https://github.com/ahans30/Binoculars">README</a>). 위 RoBERTa 모델 카드는 부정행위 고발의 근거로 쓰는 것을 경고합니다. 우리 미션이 결과를 "교사용 참고 신호"로 둔 이유와 같습니다.</p>
 
 <h2>4. 꺼내 보기</h2>
 
