@@ -13,10 +13,15 @@
   제로샷. 퍼플렉서티 ÷ 교차 퍼플렉서티. Falcon-7B 쌍. FPR 0.01%에서 90% 이상 탐지 보고. "capybara problem" 설명이 좋다. Use for: 오픈소스 1순위 후보, 퍼플렉서티의 한계.
 - [Paper: Bao et al. (2024), "Fast-DetectGPT" (ICLR 2024)](https://arxiv.org/abs/2310.05130) · [code](https://github.com/baoguangsheng/fast-detect-gpt)
   제로샷. 조건부 확률 곡률. DetectGPT보다 약 340배 빠름. Use for: 오픈소스 2순위 후보.
+- [Binoculars README](https://github.com/ahans30/Binoculars)
+  BSD-3-Clause. 문턱은 Falcon-7B / Falcon-7B-Instruct 쌍으로 정함. "academic purposes only", "should not be considered as a consumer product", 사람 감독 없이 쓰지 말 것. 논문 5.2절에 EssayForum ESL 에세이 실험(원본·교정본 모두 99.67%). Use for: 도입 판단의 저자 경고, EFL 1차 근거.
+- [Model card: openai-community/roberta-base-openai-detector](https://huggingface.co/openai-community/roberta-base-openai-detector)
+  GPT-2 1.5B 출력으로 미세조정한 RoBERTa-base. MIT. ChatGPT 글에 쓰지 말 것, 학생 부정행위 고발에 쓰지 말 것. Use for: 지도학습 분류기의 한계 사례.
 
 ### 평가·벤치마크
 - [Paper: Dugan et al. (2024), "RAID" (ACL 2024)](https://arxiv.org/abs/2405.07940) · [code](https://github.com/liamdugan/raid) · [leaderboard](https://raid-bench.xyz/leaderboard)
   600만 개 이상 생성물, 생성 모델 11개, 공격 11종. **고정 FPR(5%)에서의 정확도**로 순위를 매긴다. Use for: 평가 지표 선택, 회피 공격 목록.
+  탐지기 12개를 neural / metric-based / commercial로 나눔. Finding 5: RoBERTa GPT2는 GPT2 글 95%+, 다른 모델 글은 60%를 거의 못 넘음. Table 6: Binoculars 79.6 → 동의어 공격 43.5. Use for: 탐지기 갈래별 약점.
 - [Paper: Liu et al. (2023), "ArguGPT"](https://arxiv.org/abs/2304.07666) · [code/data](https://github.com/huhailinguist/ArguGPT)
   EFL 논증 에세이(수업 과제·TOEFL·GRE) 대 GPT 에세이 4,038편. 교사 식별 정확도 61% → 67%. RoBERTa 미세조정 90% 이상. Use for: 우리 문제와 가장 가까운 공개 데이터, 평가셋 설계.
 

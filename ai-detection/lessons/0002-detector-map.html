@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레슨 0002 — 탐지기 지도: 세 갈래와 각각이 요구하는 것</title>
+<meta name="index-gloss" content="탐지기를 제로샷·분류기·상용 API 세 갈래로 나누고, 각각이 무엇을 요구하는지 본다. Binoculars가 퍼플렉서티를 나누는 이유를 직접 계산한다.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">Lesson 0002 · 약 20분 · 탐지기 고르기</p>
+  <h1>탐지기 지도: 세 갈래와 각각이 요구하는 것</h1>
+  <p class="standfirst">탐지기는 많지만 점수를 만드는 방법은 세 갈래입니다. 갈래마다 필요한 것과 틀리는 곳이 다릅니다. 갈래를 알면 후보를 빨리 거를 수 있습니다.</p>
+</header>
+
+<div class="note mission">
+  <span class="label">이번 레슨에서 얻는 것</span>
+  <p>탐지기 이름 하나를 들으면 <strong>어느 갈래인지, 우리가 무엇을 준비해야 하는지</strong> 말할 수 있게 됩니다.</p>
+  <p>그리고 Binoculars가 퍼플렉서티를 왜 나누는지 숫자로 확인합니다. 레슨 0001에서 미뤄 둔 질문입니다.</p>
+</div>
+
+<div class="note">
+  <span class="label">읽기 전에</span>
+  <p>새 용어는 <a href="../reference/0000-glossary.html">용어집</a>에 있습니다. 오늘 내용은 <a href="../reference/0002-detector-map.html">레퍼런스 0002</a>에 한 장으로 모았습니다.</p>
+</div>
+
+<h2>0. 먼저 예측해 보기</h2>
+
+<div class="quiz" data-quiz>
+  <h3>예측 · 한 문항</h3>
+  <div class="q" data-answer="1">
+    <p class="stem">GPT-2가 쓴 글로 학습한 분류기가 있습니다. GPT-2 글은 95% 넘게 잡습니다. 다른 모델이 쓴 글은 몇 %쯤 잡을까요?</p>
+    <div class="opts">
+      <button class="opt">비슷하게 95% 안팎</button>
+      <button class="opt">대개 60% 못 넘김</button>
+      <button class="opt">오히려 99% 가까이</button>
+    </div>
+    <div class="why">RAID 벤치마크의 결과입니다. 같은 주제의 글이어도 생성 모델이 바뀌면 60%를 거의 넘지 못했습니다 (<a href="https://arxiv.org/abs/2405.07940">Dugan et al. 2024</a>, Finding 5). 분류기는 학습 때 본 것만 잘 압니다. 1절에서 이 성질을 갈래의 차이로 정리합니다.</div>
+  </div>
+  <div class="score"></div>
+</div>
+
+<h2>1. 세 갈래</h2>
+
+<p>레슨 0001에서 탐지기는 점수를 내는 프로그램이라고 했습니다. 갈래는 <strong>점수를 어떻게 만드는가</strong>로 나눕니다.</p>
+
+<p><a href="../reference/0000-glossary.html#zero-shot">제로샷 탐지기</a>(zero-shot detector)는 학습 없이 언어 모델의 확률로 점수를 계산합니다. 퍼플렉서티 방식이 여기에 속합니다. Binoculars와 Fast-DetectGPT도 이 갈래입니다.</p>
+
+<p><a href="../reference/0000-glossary.html#classifier">지도학습 분류기</a>(supervised classifier)는 라벨이 붙은 글로 학습한 모델입니다. 라벨은 "사람 글"과 "AI 글" 표시입니다. RoBERTa 같은 언어 모델을 이 데이터로 <a href="../reference/0000-glossary.html#fine-tuning">미세조정</a>해서 만듭니다.</p>
+
+<p><a href="../reference/0000-glossary.html#commercial-api">상용 탐지 API</a>는 업체 서버에 글을 보내고 점수를 받는 서비스입니다. GPTZero와 Turnitin이 여기에 속합니다. 안쪽이 어느 갈래인지 우리는 볼 수 없습니다.</p>
+
+<div class="scroll-x">
+<table>
+  <tr><th>갈래</th><th>우리가 준비할 것</th><th>잘 알려진 약점</th></tr>
+  <tr><td><strong>제로샷 탐지기</strong></td>
+      <td>언어 모델을 돌릴 컴퓨터. 학습 데이터는 필요 없음.</td>
+      <td>단어를 동의어로 몇 개 바꾸면 크게 무너진다.</td></tr>
+  <tr><td><strong>지도학습 분류기</strong></td>
+      <td>라벨이 붙은 글 수천 편과 학습 과정.</td>
+      <td>학습 때 보지 못한 생성 모델과 주제에 약하다.</td></tr>
+  <tr><td><strong>상용 탐지 API</strong></td>
+      <td>계약과 비용. 학생 글을 업체로 보내야 함.</td>
+      <td>원리와 평가 데이터를 볼 수 없다. 숫자는 업체 주장이다.</td></tr>
+</table>
+</div>
+
+<p>표의 약점은 각각 출처가 있습니다.</p>
+
+<ul>
+  <li>제로샷: RAID에서 Binoculars의 정확도는 동의어 공격에 79.6에서 43.5로 떨어졌습니다 (<a href="https://arxiv.org/abs/2405.07940">Dugan et al. 2024</a>, Table 6).</li>
+  <li>분류기: 0절의 예측 문항이 이 약점입니다. OpenAI도 자사 GPT-2 탐지기를 ChatGPT 글에 쓰지 말라고 적었습니다 (<a href="https://huggingface.co/openai-community/roberta-base-openai-detector">모델 카드</a>).</li>
+  <li>상용 API: 도구 14개를 시험한 연구는 "neither accurate nor reliable"이라고 결론지었습니다 (<a href="https://arxiv.org/abs/2306.15666">Weber-Wulff et al. 2023</a>).</li>
+</ul>
+
+<h2>2. Binoculars가 퍼플렉서티를 나누는 이유</h2>
+
+<p>퍼플렉서티만 쓰면 생기는 문제가 있습니다. Binoculars 논문은 이것을 <a href="../reference/0000-glossary.html#capybara">카피바라 문제</a>(capybara problem)라고 부릅니다.</p>
+
+<p>논문의 예시 질문은 "천체물리학자인 카피바라에 대해 몇 문장 써 줘"입니다. ChatGPT의 답은 AI 글인데 퍼플렉서티가 높았습니다. 주제 자체가 언어 모델에게 낯설기 때문입니다. 그래서 퍼플렉서티 방식은 이 글을 사람 글로 판정했습니다 (<a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a>, 3.2절).</p>
+
+<p>Binoculars는 기준선 하나로 퍼플렉서티를 나눕니다. 이 기준선이 <a href="../reference/0000-glossary.html#cross-perplexity">교차 퍼플렉서티</a>(cross-perplexity)입니다. 언어 모델 두 개를 써서 계산합니다.</p>
+
+<div class="formula">
+  <span class="lead">Binoculars 점수</span> = 퍼플렉서티 ÷ 교차 퍼플렉서티<br>
+  <span class="lead">판정</span> 점수가 문턱보다 낮으면 AI
+</div>
+
+<div class="note">
+  <span class="label">제가 단순하게 바꾼 설명입니다</span>
+  <p>교차 퍼플렉서티는 "이 문맥에서 LLM이 쓴 글이라면 이만큼 놀랍다"는 기준선으로 읽을 수 있습니다. 낯선 주제면 기준선도 함께 높아집니다. 정확한 정의는 논문의 식 3·4와 <a href="../reference/0002-detector-map.html">레퍼런스 0002</a>에 있습니다. 논문은 두 값 모두 로그 값을 씁니다.</p>
+</div>
+
+<p>아래 숫자는 <strong>설명을 위해 제가 만든 합성 값</strong>입니다. 퍼플렉서티 방식의 문턱은 2.5로 둡니다. 2.5보다 낮으면 AI로 판정합니다.</p>
+
+<div class="drill" data-drill>
+  <h3>계산 · 네 칸</h3>
+  <div class="row" data-answer="0.8" data-tol="0.01">
+    <span class="ask">글 A · 평범한 주제, AI가 씀 · 퍼플렉서티 1.6, 교차 2.0 → Binoculars 점수</span>
+    <input type="text" inputmode="decimal">
+    <span class="unit"></span>
+    <span class="mark"></span>
+    <div class="hint">1.6 ÷ 2.0 = 0.80.</div>
+  </div>
+  <div class="row" data-answer="0.8" data-tol="0.01">
+    <span class="ask">글 B · 카피바라 주제, AI가 씀 · 퍼플렉서티 3.2, 교차 4.0 → Binoculars 점수</span>
+    <input type="text" inputmode="decimal">
+    <span class="unit"></span>
+    <span class="mark"></span>
+    <div class="hint">3.2 ÷ 4.0 = 0.80. 퍼플렉서티는 문턱 2.5보다 높아서 퍼플렉서티 방식은 놓칩니다. 나누면 글 A와 같은 점수가 됩니다.</div>
+  </div>
+  <div class="row" data-answer="1.1" data-tol="0.01">
+    <span class="ask">글 C · 카피바라 주제, 학생이 씀 · 퍼플렉서티 4.4, 교차 4.0 → Binoculars 점수</span>
+    <input type="text" inputmode="decimal">
+    <span class="unit"></span>
+    <span class="mark"></span>
+    <div class="hint">4.4 ÷ 4.0 = 1.10. 같은 주제여도 사람 글은 기준선보다 더 놀랍습니다.</div>
+  </div>
+  <div class="row" data-answer="2" data-tol="0.01">
+    <span class="ask">문턱 0.9를 쓰면 A·B·C 중 AI 판정을 받는 글의 수</span>
+    <input type="text" inputmode="decimal">
+    <span class="unit">편</span>
+    <span class="mark"></span>
+    <div class="hint">A와 B는 0.80으로 0.9보다 낮습니다. C는 1.10이라 넘어갑니다. 퍼플렉서티 방식은 B를 놓쳤지만 Binoculars는 잡습니다.</div>
+  </div>
+  <div class="actions"><button class="ghost" data-reveal>정답 보기</button></div>
+</div>
+
+<p>나누기는 주제의 낯섦을 지웁니다. 남는 것은 "같은 문맥의 LLM 글보다 더 놀라운가"입니다.</p>
+
+<h2>3. 그러면 EFL 학생 글은 괜찮은가</h2>
+
+<p>Binoculars 논문은 EFL 질문을 직접 다룹니다. EssayForum의 ESL 학생 에세이를 썼습니다. 원래 에세이와 문법을 고친 판을 비교했습니다. 정확도는 두 집합 모두 99.67%였습니다 (<a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a>, 5.2절).</p>
+
+<div class="note">
+  <span class="label">여기서부터는 추론입니다</span>
+  <p>아래는 논문 결과를 우리 미션에 이어 붙인 제 판단입니다.</p>
+  <p>첫째, 이 결과로 우리 질문이 풀리지 않습니다. 논문은 데이터셋 구성과 지표를 자세히 밝히지 않습니다. 대상도 온라인에 글을 올린 성인 학습자일 가능성이 큽니다. 우리 학생은 한국 초등·중고등생입니다.</p>
+  <p>둘째, 그래도 Binoculars를 1순위 후보로 둘 근거는 됩니다. 저자들이 EFL 위험을 알고 따로 재 본 몇 안 되는 탐지기입니다. RAID에서도 낮은 FPR 구간에서 강했습니다 (<a href="https://arxiv.org/abs/2405.07940">Dugan et al. 2024</a>, Finding 2).</p>
+  <p>셋째, 상용 API는 학생 글을 회사 밖으로 보냅니다. 개인정보 검토가 먼저 필요합니다. 그래서 로컬에서 돌리는 제로샷 탐지기부터 평가하는 것이 순서에 맞습니다.</p>
+</div>
+
+<p>두 오픈소스 저장소도 사람의 판단을 요구합니다. Binoculars README는 "should not be considered as a consumer product"라고 적었습니다. 사람의 감독 없이 쓰지 말라고도 적었습니다 (<a href="https://github.com/ahans30/Binoculars">README</a>). OpenAI 모델 카드는 학생의 부정행위를 고발하는 데 쓰지 말라고 경고합니다. 우리 미션이 결과를 "교사용 참고 신호"로 둔 이유와 같습니다.</p>
+
+<h2>4. 꺼내 보기</h2>
+
+<div class="quiz" data-quiz>
+  <h3>복습 · 세 문항</h3>
+  <div class="q" data-answer="2">
+    <p class="stem">제로샷 탐지기를 도입하려면 우리가 꼭 준비할 것은?</p>
+    <div class="opts">
+      <button class="opt">라벨이 붙은 글 수천 편</button>
+      <button class="opt">업체와 맺은 이용 계약서</button>
+      <button class="opt">언어 모델을 돌릴 컴퓨터</button>
+    </div>
+    <div class="why">언어 모델을 돌릴 컴퓨터입니다. 제로샷 탐지기는 학습을 하지 않습니다. 라벨 데이터는 분류기에, 계약은 상용 API에 필요합니다.</div>
+  </div>
+  <div class="q" data-answer="0">
+    <p class="stem">AI가 쓴 카피바라 글의 퍼플렉서티가 높게 나왔습니다. Binoculars는 무엇으로 이것을 바로잡습니까?</p>
+    <div class="opts">
+      <button class="opt">교차 퍼플렉서티로 나눠 준다</button>
+      <button class="opt">라벨 붙은 글로 다시 배운다</button>
+      <button class="opt">문턱을 주제마다 따로 정한다</button>
+    </div>
+    <div class="why">교차 퍼플렉서티로 나눕니다. 낯선 주제면 기준선도 높아져서 점수가 다시 내려옵니다. 학습도, 주제별 문턱도 쓰지 않습니다.</div>
+  </div>
+  <div class="q" data-answer="1">
+    <p class="stem">우리 학생 글 2,000편에 라벨을 붙였습니다. 이것으로 분류기를 학습하면 가장 큰 위험은?</p>
+    <div class="opts">
+      <button class="opt">GPU가 없어서 아예 못 돌린다</button>
+      <button class="opt">새 생성 모델의 글에서 무너진다</button>
+      <button class="opt">퍼플렉서티를 아예 계산 못 한다</button>
+    </div>
+    <div class="why">학습 때 보지 못한 생성 모델에서 무너질 수 있습니다. 학생이 쓰는 생성 모델은 계속 바뀝니다. RAID Finding 5가 근거입니다.</div>
+  </div>
+  <div class="score"></div>
+</div>
+
+<p>레슨 0001의 계산도 다시 꺼냅니다. 공식을 보지 말고 풀어 보세요.</p>
+
+<div class="drill" data-drill>
+  <h3>지난 레슨 · 한 칸</h3>
+  <div class="row" data-answer="50" data-tol="0.2">
+    <span class="ask">학생 1,000명 중 100명이 AI를 씀 · TPR 90%, FPR 10% → 억울한 깃발 비율</span>
+    <input type="text" inputmode="decimal">
+    <span class="unit">%</span>
+    <span class="mark"></span>
+    <div class="hint">억울한 깃발 900 × 0.10 = 90. 잡아냄 100 × 0.90 = 90. 90 ÷ (90 + 90) = 50%. 깃발 둘 중 하나가 억울합니다.</div>
+  </div>
+  <div class="actions"><button class="ghost" data-reveal>정답 보기</button></div>
+</div>
+
+<hr>
+
+<p class="next-up"><strong>읽을 것 하나.</strong> <a href="https://arxiv.org/abs/2401.12070">Hans et al. (2024), <em>Spotting LLMs With Binoculars</em></a>의 3절입니다. 카피바라 예시와 점수의 식이 두 쪽 안에 있습니다. 5.2절의 ESL 실험도 함께 보세요.</p>
+
+<p class="next-up"><strong>다음.</strong> 레슨 0003은 <strong>첫 실행</strong>입니다. 작은 언어 모델로 영어 문장의 퍼플렉서티를 직접 뽑습니다. 오늘 계산한 숫자를 실제 모델에서 얻는 단계입니다.</p>
+
+<div class="ask-teacher">
+  <span class="label">막히면 물어보세요</span>
+  저는 이 과정의 교사입니다. 흐릿한 곳이 있으면 바로 물어보세요. 오늘 헷갈리기 쉬운 곳은 <strong>교차 퍼플렉서티가 무엇을 재는지</strong>입니다. 제 단순한 설명이 걸리면 논문의 식 3·4를 같이 읽어 봅시다.
+</div>
+
+<div class="footer">
+  <h3>이어지는 곳</h3>
+  <ul>
+    <li><a href="0001-score-and-threshold.html">레슨 0001 — 탐지기는 점수 하나와 문턱 하나다</a></li>
+    <li><a href="../reference/0000-glossary.html">레퍼런스 0000 — 용어집</a></li>
+    <li><a href="../reference/0002-detector-map.html">레퍼런스 0002 — 탐지기 지도</a></li>
+    <li><a href="https://github.com/eatingbug/study/blob/main/ai-detection/MISSION.md">MISSION — 왜 이것을 배우는가</a></li>
+    <li><a href="https://github.com/eatingbug/study/blob/main/ai-detection/RESOURCES.md">RESOURCES — 오늘 쓴 자료</a></li>
+  </ul>
+
+  <h3>글감</h3>
+  <p>"AI가 쓴 카피바라 천체물리학자 글은 왜 사람 글로 보이는가." 퍼플렉서티의 함정을 숫자 세 개로 보여 줍니다. 나누기 한 번으로 고치는 방법도 함께 씁니다.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+
+</body>
+</html>

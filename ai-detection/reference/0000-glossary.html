@@ -77,6 +77,42 @@
   <tr id="perplexity"><td><strong>퍼플렉서티</strong><br><span class="caption">perplexity</span></td>
     <td>언어 모델이 글의 다음 단어에 얼마나 놀랐는지의 평균입니다. 낮으면 예상하기 쉬운 글입니다.</td>
     <td>AI 글은 낮은 편입니다. 어휘가 단순한 EFL 글도 낮습니다. 그래서 거짓 양성이 생깁니다.</td></tr>
+
+  <tr id="cross-perplexity"><td><strong>교차 퍼플렉서티</strong><br><span class="caption">cross-perplexity</span></td>
+    <td>한 언어 모델의 다음 단어 예측을 다른 언어 모델이 볼 때 놀라는 정도의 평균입니다.</td>
+    <td>Binoculars는 퍼플렉서티를 이 값으로 나눕니다. 이 문맥에서 LLM 글이 얼마나 놀라운지의 기준선 역할을 합니다.</td></tr>
+
+  <tr id="capybara"><td><strong>카피바라 문제</strong><br><span class="caption">capybara problem</span></td>
+    <td>질문이 낯설어서 AI 글의 퍼플렉서티가 높게 나오는 문제입니다.</td>
+    <td>퍼플렉서티 방식은 이런 AI 글을 놓칩니다. Binoculars가 나누기를 쓰는 이유입니다.</td></tr>
+</table>
+</div>
+
+<h2>§4 · 탐지기의 갈래</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th>용어</th><th>뜻</th><th>왜 중요한가</th></tr>
+
+  <tr id="zero-shot"><td><strong>제로샷 탐지기</strong><br><span class="caption">zero-shot detector</span></td>
+    <td>학습 없이 언어 모델의 확률로 점수를 계산하는 탐지기입니다. Binoculars와 Fast-DetectGPT가 여기에 속합니다.</td>
+    <td>라벨 데이터가 없어도 됩니다. 언어 모델을 돌릴 컴퓨터가 필요합니다.</td></tr>
+
+  <tr id="classifier"><td><strong>지도학습 분류기</strong><br><span class="caption">supervised classifier</span></td>
+    <td>라벨이 붙은 글로 학습해서 점수를 내는 모델입니다.</td>
+    <td>학습 때 보지 못한 생성 모델과 주제에 약합니다.</td></tr>
+
+  <tr id="label"><td><strong>라벨</strong><br><span class="caption">label</span></td>
+    <td>글 하나에 붙인 정답 표시입니다. 여기서는 "사람 글" 또는 "AI 글"입니다.</td>
+    <td>분류기 학습과 탐지기 평가에 모두 필요합니다.</td></tr>
+
+  <tr id="fine-tuning"><td><strong>미세조정</strong><br><span class="caption">fine-tuning</span></td>
+    <td>이미 학습된 언어 모델을 새 데이터로 조금 더 학습시키는 일입니다.</td>
+    <td>RoBERTa 분류기는 이 방법으로 만듭니다.</td></tr>
+
+  <tr id="commercial-api"><td><strong>상용 탐지 API</strong></td>
+    <td>업체 서버에 글을 보내고 점수를 받는 서비스입니다. GPTZero와 Turnitin이 여기에 속합니다.</td>
+    <td>원리와 평가 데이터를 볼 수 없습니다. 학생 글이 회사 밖으로 나갑니다.</td></tr>
 </table>
 </div>
 
@@ -84,7 +120,9 @@
   <h3>이어지는 곳</h3>
   <ul>
     <li><a href="../lessons/0001-score-and-threshold.html">레슨 0001 — 탐지기는 점수 하나와 문턱 하나다</a></li>
+    <li><a href="../lessons/0002-detector-map.html">레슨 0002 — 탐지기 지도</a></li>
     <li><a href="0001-reading-detector-numbers.html">레퍼런스 0001 — 탐지기 숫자 읽는 법</a></li>
+    <li><a href="0002-detector-map.html">레퍼런스 0002 — 탐지기 지도</a></li>
   </ul>
 </div>
 
