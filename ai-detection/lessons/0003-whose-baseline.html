@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레슨 0003 — EFL 학생에게 맞는 방법 고르기</title>
+<meta name="index-gloss" content="탐지기는 글을 '사람 글의 기준'과 비교한다. EFL 거짓 양성은 그 기준이 원어민 글로 만들어져서 생긴다. 방법마다 그 기준을 바꿀 수 있는지가 다르다.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">Lesson 0003 · 약 25분 · 방법 고르기</p>
+  <h1>EFL 학생에게 맞는 방법 고르기</h1>
+  <p class="standfirst">"어느 탐지기가 더 정확한가"는 우리 질문이 아닙니다. 우리 질문은 "EFL 거짓 양성을 우리가 고칠 수 있는가"입니다. 방법마다 답이 다릅니다.</p>
+</header>
+
+<div class="note mission">
+  <span class="label">이번 레슨에서 얻는 것</span>
+  <p>탐지 방법을 보면 <strong>EFL 거짓 양성을 낮출 수단이 우리에게 있는지</strong> 판단할 수 있게 됩니다.</p>
+  <p>미션의 가장 큰 위험을 다루는 레슨입니다. 방법 선택이 이 위험을 좌우합니다.</p>
+</div>
+
+<div class="note">
+  <span class="label">읽기 전에</span>
+  <p><a href="0002-detector-map.html">레슨 0002</a>의 세 갈래를 씁니다. 새 용어는 <a href="../reference/0000-glossary.html">용어집</a>에, 오늘 표는 <a href="../reference/0003-efl-method-choice.html">레퍼런스 0003</a>에 있습니다.</p>
+</div>
+
+<h2>0. 먼저 예측해 보기</h2>
+
+<div class="quiz" data-quiz>
+  <h3>예측 · 한 문항</h3>
+  <div class="q" data-answer="2">
+    <p class="stem">EFL 학생의 거짓 양성을 낮추는 데 가장 큰 힘을 가진 것은?</p>
+    <div class="opts">
+      <button class="opt">더 큰 언어 모델을 쓰기</button>
+      <button class="opt">점수 문턱을 아래로 밀기</button>
+      <button class="opt">사람 글의 기준을 바꾸기</button>
+      <button class="opt">글을 문장 단위로 쪼개기</button>
+    </div>
+    <div class="why">사람 글의 기준입니다. 1절에서 이유를 봅니다. 거짓 양성은 탐지기가 "사람 글은 이렇게 생겼다"를 잘못 알고 있어서 생깁니다. 문턱 이동은 그 오해를 고치지 못합니다.</div>
+  </div>
+  <div class="score"></div>
+</div>
+
+<h2>1. 모든 탐지기는 무언가와 비교합니다</h2>
+
+<p>탐지기는 글을 혼자 보고 판정하지 않습니다. 언제나 <strong>"사람 글은 이렇게 생겼다"는 기준</strong>과 견줍니다. 이 기준을 <a href="../reference/0000-glossary.html#human-baseline">사람 기준 분포</a>(human baseline)라고 부르겠습니다.</p>
+
+<p>EFL 거짓 양성의 뿌리가 여기 있습니다. 기준이 원어민 글로 만들어지면 EFL 글은 기준에서 벗어납니다. 벗어난 글은 AI로 판정됩니다.</p>
+
+<p>Liang 등의 결과가 이것을 보여 줍니다. 탐지기 7개에 TOEFL 에세이 91편을 넣자 평균 FPR이 61.22%였습니다 (<a href="https://arxiv.org/abs/2304.02819">Liang et al. 2023</a>). 같은 탐지기들이 원어민 글에서는 거의 틀리지 않았습니다.</p>
+
+<p>저자들은 원어민 8학년 에세이의 어휘를 단순하게 바꿔 보기도 했습니다. FPR이 5.19%에서 56.65%로 올랐습니다. 글쓴이는 그대로이고 문체만 기준에서 멀어졌습니다.</p>
+
+<div class="verdict">
+  <b>그래서 질문이 바뀝니다.</b> "어느 방법이 더 정확한가"가 아니라 "그 기준을 우리가 바꿀 수 있는가"입니다.
+</div>
+
+<h2>2. 방법마다 기준이 다른 곳에서 옵니다</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th>방법</th><th>사람 기준 분포가 어디서 오나</th><th>우리가 바꿀 수 있나</th></tr>
+  <tr><td><strong>퍼플렉서티</strong></td>
+      <td>일반 언어 모델이 기대하는 다음 단어. 암묵적이다.</td>
+      <td>못 바꾼다. 문턱만 움직인다.</td></tr>
+  <tr><td><strong>Binoculars</strong></td>
+      <td>언어 모델 두 개의 대조. 역시 암묵적이다.</td>
+      <td>거의 못 바꾼다. 모델 쌍 교체는 비용이 크다.</td></tr>
+  <tr><td><strong>지도학습 분류기</strong></td>
+      <td><strong>우리가 넣은 음성 표본</strong>. 명시적이다.</td>
+      <td><strong>바꾼다.</strong> 표본을 갈아 끼우면 기준이 옮겨진다.</td></tr>
+  <tr><td><strong>상용 API</strong></td>
+      <td>업체가 정한다. 우리는 볼 수 없다.</td>
+      <td>못 바꾼다. 물어볼 수만 있다.</td></tr>
+</table>
+</div>
+
+<p>여기서 <a href="../reference/0000-glossary.html#negative-sample">음성 표본</a>(negative sample)은 분류기 학습에 쓰는 "사람이 쓴 글" 쪽 데이터입니다. 분류기에게는 이 표본이 사람 기준 분포 그 자체입니다.</p>
+
+<p>이것이 레슨 0002에서 본 약점과 짝을 이룹니다. 분류기는 기준을 바꿀 수 있는 대신, 학습 때 보지 못한 생성 모델에 약합니다 (<a href="https://arxiv.org/abs/2405.07940">Dugan et al. 2024</a>, Finding 5).</p>
+
+<h2>3. 증거</h2>
+
+<p>EFL·ESL 글에서 각 방법이 어떻게 나왔는지 모았습니다.</p>
+
+<div class="scroll-x">
+<table>
+  <tr><th>방법 · 대상</th><th class="n">결과</th><th>출처</th></tr>
+  <tr><td>퍼플렉서티 계열 탐지기 7개 · TOEFL 에세이 91편</td>
+      <td class="n">FPR 61.22%</td>
+      <td><a href="https://arxiv.org/abs/2304.02819">Liang et al. 2023</a></td></tr>
+  <tr><td>Binoculars · EssayForum ESL 에세이 (원본·문법 교정본)</td>
+      <td class="n">정확도 99.67%</td>
+      <td><a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a> 5.2절</td></tr>
+  <tr><td>RoBERTa 미세조정 · 중국 대학 EFL 학습자 글로 학습, 같은 분포에서 평가</td>
+      <td class="n">문서 99.38%</td>
+      <td><a href="https://arxiv.org/abs/2304.07666">Liu et al. 2023</a></td></tr>
+  <tr><td>분류기 + hard negative mining · TOEFL 91편</td>
+      <td class="n">FPR 0%</td>
+      <td><a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a> (벤더)</td></tr>
+  <tr><td>같은 분류기 · ELLIPSE, 미국 8~12학년 ESL 학습자 3,907편</td>
+      <td class="n">거짓 양성 0건</td>
+      <td><a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a> (벤더)</td></tr>
+  <tr><td>같은 분류기 · ICNALE, 아시아 대학 영어 학습자 5,600편</td>
+      <td class="n">FPR 0.09%</td>
+      <td><a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a> (벤더)</td></tr>
+</table>
+</div>
+
+<div class="note">
+  <span class="label">마지막 세 줄은 벤더 자료입니다</span>
+  <p>Pangram Labs의 arXiv 기술 보고서입니다. 자사 상용 제품을 설명한 문서이므로 그대로 믿지 않습니다.</p>
+  <p>다만 쓴 데이터가 공개 자료입니다. TOEFL 91편은 Liang 등이 쓴 바로 그 묶음입니다. 우리가 다시 재어 볼 수 있습니다.</p>
+  <p>저자들도 자사 분류기를 학문적 부정행위의 단독 근거로 쓰지 말라고 적었습니다.</p>
+</div>
+
+<h2>4. 기준을 바꾸는 기법: hard negative mining</h2>
+
+<p>표의 네 번째 줄이 눈에 띕니다. 같은 TOEFL 91편에서 61.22%가 0%가 됐습니다. 방법의 차이는 <a href="../reference/0000-glossary.html#hard-negative-mining">hard negative mining</a>입니다.</p>
+
+<p>고리 네 단계입니다 (<a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a>, Algorithm 1).</p>
+
+<ol>
+  <li>분류기를 학습한다.</li>
+  <li>사람이 쓴 글 더미에 돌려서 <strong>거짓 양성을 모은다</strong>.</li>
+  <li>그 글들을 본뜬 AI 판본을 만들어 짝을 짓는다.</li>
+  <li>그 짝을 학습 데이터에 넣고 다시 학습한다.</li>
+</ol>
+
+<p>쉬운 표본은 금방 다 맞혀서 학습 신호가 사라집니다. 이 고리는 <strong>틀린 글만 골라</strong> 다시 먹입니다. 저자들은 holdout에서 거짓 양성이 100~1,000배 줄었다고 보고합니다.</p>
+
+<p>우리에게 중요한 것은 2단계입니다. <strong>거짓 양성을 모으는 곳이 곧 기준이 고쳐지는 곳</strong>입니다. 우리 학생 글을 넣으면 우리 학생이 기준이 됩니다.</p>
+
+<h2>5. 레버 두 개를 직접 움직여 보기</h2>
+
+<p>아래 분포는 <strong>설명을 위해 제가 만든 합성 분포</strong>입니다. 실제 측정값이 아닙니다. 레버가 둘입니다. 문턱을 움직이는 것과 EFL 분포를 미는 것입니다.</p>
+
+<p>분포를 미는 것은 재학습에 해당합니다. 음성 표본에 EFL 글을 넣으면 분류기가 EFL 글을 사람 글로 보기 시작합니다. 그러면 EFL 분포가 AI 쪽에서 멀어집니다.</p>
+
+<div class="widget tsim" data-tsim data-min="0.5" data-max="4.5" data-start="2.2" data-step="0.05"
+  data-lr="true"
+  data-shift='[{"key":"efl","label":"음성 표본에 EFL 글 넣고 재학습 — 분포 밀기","min":0,"max":0.8,"step":0.05}]'
+  data-groups='[
+    {"key":"ai",  "label":"AI 글",      "mu":1.8, "sd":0.35, "ai":true},
+    {"key":"nat", "label":"원어민 학생", "mu":3.0, "sd":0.45},
+    {"key":"efl", "label":"EFL 학생",   "mu":2.3, "sd":0.45}
+  ]'>
+  <h3>문턱과 분포, 둘 다 움직여 보세요</h3>
+  <p class="caption">Λ+는 양성 우도비입니다. 잡아낸 비율을 억울한 비율로 나눈 값입니다. 클수록 깃발 하나가 더 믿을 만합니다.</p>
+</div>
+
+<p>순서대로 해 보세요.</p>
+
+<ol>
+  <li><strong>분포 밀기는 0에 둡니다.</strong> 문턱만 움직여 EFL 학생의 Λ+를 최대로 올려 보세요. 그때 잡아낸 비율도 함께 읽습니다.</li>
+  <li>문턱을 2.2로 되돌립니다. 이번에는 <strong>분포 밀기만</strong> 0.8까지 올립니다. EFL 학생의 Λ+가 어떻게 되는지 봅니다.</li>
+  <li>둘을 함께 맞춰 EFL Λ+를 가장 크게 만들어 보세요.</li>
+</ol>
+
+<p>문턱만으로는 EFL과 원어민의 Λ+ 차이가 좁혀지지 않습니다. 문턱은 두 집단에 똑같이 작용합니다. 분포를 밀어야 차이가 줄어듭니다.</p>
+
+<h2>6. 우리 상황</h2>
+
+<p>사내 모델 <a href="https://github.com/nesto-ai/ai_anticheat">ai_anticheat</a>는 이미 <strong>지도학습 분류기</strong>입니다. 문체 측정값 26개를 쓰는 신경망입니다. 모델 카드가 집계 숫자를 공개하고 있습니다.</p>
+
+<p>이름에 들어간 "Bayesian"은 가중치의 사후분포를 뜻합니다. 모델이 자기 답을 얼마나 확신하는지를 재는 장치입니다. 사람 기준 분포와는 다른 이야기입니다.</p>
+
+<p>중요한 것은 갈래입니다. 분류기이므로 <strong>레버를 이미 쥐고 있습니다</strong>. 음성 표본이 224,406편이라고 모델 카드에 적혀 있습니다.</p>
+
+<div class="verdict ok">
+  <b>그래서 물을 것은 하나입니다.</b> 그 224,406편 중 한국 초·중등 EFL 학생의 글이 몇 편인가.
+</div>
+
+<div class="note">
+  <span class="label">여기서부터는 추론입니다</span>
+  <p>아래는 위 자료를 우리 상황에 이어 붙인 제 판단입니다. 논문이 직접 말한 내용이 아닙니다.</p>
+  <p>첫째, 갈래를 바꾸는 것보다 <strong>음성 표본을 고치는 것</strong>이 먼저입니다. 우리는 이미 분류기를 가졌고, 레버는 거기 달려 있습니다. 제로샷으로 갈아타면 그 레버를 잃습니다.</p>
+  <p>둘째, 그래도 Binoculars를 함께 재야 합니다. 분류기는 새 생성 모델에 약합니다. 학생이 쓰는 모델은 계속 바뀝니다. 두 갈래를 같은 평가셋에서 비교해야 판단이 섭니다.</p>
+  <p>셋째, 공개된 ESL 자료는 우리 학생보다 나이가 많습니다. TOEFL, ICNALE는 대학생이고 ELLIPSE가 8~12학년입니다. 한국 초등생 자료는 아직 찾지 못했습니다.</p>
+</div>
+
+<h2>7. 꺼내 보기</h2>
+
+<div class="quiz" data-quiz>
+  <h3>복습 · 세 문항</h3>
+  <div class="q" data-answer="1">
+    <p class="stem">Binoculars로 EFL 거짓 양성이 너무 높았습니다. 쓸 수 있는 수단은?</p>
+    <div class="opts">
+      <button class="opt">EFL 글을 음성 표본에 넣기</button>
+      <button class="opt">문턱을 옮기고 결과 읽어 보기</button>
+      <button class="opt">feature 개수 늘려 보기</button>
+    </div>
+    <div class="why">문턱 이동뿐입니다. 제로샷 탐지기는 학습하지 않으므로 음성 표본이라는 것이 없습니다. 사람 기준 분포가 언어 모델 안에 암묵적으로 들어 있습니다.</div>
+  </div>
+  <div class="q" data-answer="0">
+    <p class="stem">hard negative mining의 두 번째 단계에서 모으는 것은?</p>
+    <div class="opts">
+      <button class="opt">사람 글에서 나온 거짓 양성</button>
+      <button class="opt">AI 글에서 놓친 거짓 음성</button>
+      <button class="opt">문턱 가까이에 있는 글 전부</button>
+    </div>
+    <div class="why">사람 글인데 AI로 잘못 판정된 것을 모읍니다. 그 글들의 AI 판본을 만들어 짝을 지어 다시 학습합니다. 기준이 고쳐지는 곳이 여기입니다.</div>
+  </div>
+  <div class="q" data-answer="2">
+    <p class="stem">우리 평가셋에 ELLIPSE·ICNALE를 그대로 쓰면 무엇이 남습니까?</p>
+    <div class="opts">
+      <button class="opt">영어가 아니라서 생기는 문제</button>
+      <button class="opt">라벨이 붙어 있지 않은 문제</button>
+      <button class="opt">나이와 학년이 우리와 다르다</button>
+    </div>
+    <div class="why">대상이 대학생과 8~12학년입니다. 우리 학생은 초등생을 포함합니다. 어린 학습자의 글은 더 단순해서 FPR이 더 높을 수 있습니다. 이 추측은 아직 검증하지 않았습니다.</div>
+  </div>
+  <div class="score"></div>
+</div>
+
+<p>지난 레슨도 꺼냅니다. 공식을 보지 말고 풀어 보세요.</p>
+
+<div class="drill" data-drill>
+  <h3>지난 레슨 · 두 칸</h3>
+  <div class="row" data-answer="18" data-tol="0.5">
+    <span class="ask">TPR 90%, FPR 5%인 탐지기의 양성 우도비 Λ+</span>
+    <input type="text" inputmode="decimal">
+    <span class="unit"></span>
+    <span class="mark"></span>
+    <div class="hint">0.90 ÷ 0.05 = 18. Λ+는 잡아낸 비율을 억울한 비율로 나눈 값입니다.</div>
+  </div>
+  <div class="row" data-answer="4.5" data-tol="0.1">
+    <span class="ask">같은 탐지기가 EFL 학생에게 FPR 20%라면 그 집단의 Λ+</span>
+    <input type="text" inputmode="decimal">
+    <span class="unit"></span>
+    <span class="mark"></span>
+    <div class="hint">0.90 ÷ 0.20 = 4.5. 탐지기는 하나지만 Λ+는 집단마다 다릅니다. 그래서 집단별로 재야 합니다.</div>
+  </div>
+  <div class="actions"><button class="ghost" data-reveal>정답 보기</button></div>
+</div>
+
+<hr>
+
+<p class="next-up"><strong>읽을 것 하나.</strong> <a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero (2024), <em>Technical Report on the Pangram AI-Generated Text Classifier</em></a>의 Algorithm 1과 ESL 절입니다. 벤더 문서이니 주장과 방법을 나눠 읽으세요. 방법이 우리가 쓸 부분입니다.</p>
+
+<p class="next-up"><strong>다음.</strong> 레슨 0004는 <strong>첫 실행</strong>입니다. 작은 언어 모델로 영어 문장의 퍼플렉서티를 직접 뽑습니다. 오늘 "암묵적 기준"이라고 부른 것을 손으로 만져 봅니다.</p>
+
+<div class="ask-teacher">
+  <span class="label">막히면 물어보세요</span>
+  저는 이 과정의 교사입니다. 흐릿한 곳이 있으면 바로 물어보세요. 오늘 헷갈리기 쉬운 곳은 <strong>문턱과 분포가 어떻게 다른 레버인지</strong>입니다. 시뮬레이터에서 둘을 따로 움직여 보고 물어보세요.
+</div>
+
+<div class="footer">
+  <h3>이어지는 곳</h3>
+  <ul>
+    <li><a href="0002-detector-map.html">레슨 0002 — 탐지기 지도</a></li>
+    <li><a href="0001-score-and-threshold.html">레슨 0001 — 점수와 문턱</a></li>
+    <li><a href="../reference/0000-glossary.html">레퍼런스 0000 — 용어집</a></li>
+    <li><a href="../reference/0003-efl-method-choice.html">레퍼런스 0003 — EFL 방법 선택</a></li>
+    <li><a href="https://github.com/eatingbug/study/blob/main/ai-detection/MISSION.md">MISSION — 왜 이것을 배우는가</a></li>
+  </ul>
+
+  <h3>글감</h3>
+  <p>"AI 탐지기가 비원어민을 차별한다는 말은 절반만 맞다." 차별은 방법의 성질이 아니라 학습 데이터의 성질입니다. 같은 TOEFL 91편에서 61.22%와 0%가 모두 나왔습니다.</p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/threshold-sim.js"></script>
+
+</body>
+</html>
