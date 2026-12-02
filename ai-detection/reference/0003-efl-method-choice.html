@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>레퍼런스 0003 — EFL 방법 선택</title>
-<meta name="index-gloss" content="EFL 학생에게 어느 탐지 방법이 맞는가. 사람 기준 분포가 어디서 오는지로 가른 표, 공개된 L2 숫자, 우리 모델에 물을 것.">
+<meta name="index-gloss" content="EFL 학생에게 어느 탐지 방법이 맞는가. 같은 L2 글에서 잰 갈래별 FPR, 공개 말뭉치의 한계, 우리 모델에 물을 것.">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
 <header class="masthead">
   <p class="eyebrow">Reference 0003 · 레슨 0003에서</p>
   <h1>EFL 방법 선택</h1>
-  <p class="standfirst">탐지 방법을 고를 때 펴 보는 문서입니다. 가르는 축 하나, 숫자 표 하나, 질문 목록 하나가 있습니다.</p>
+  <p class="standfirst">탐지 방법을 고를 때 펴 보는 문서입니다. 가르는 축 하나, 숫자 표 셋, 질문 목록 하나가 있습니다.</p>
 </header>
 
 <h2>1. 가르는 축</h2>
@@ -34,6 +34,12 @@
 
 <p>거래 관계다. 기준을 바꿀 수 있는 쪽이 새 생성 모델에 약하다. 둘을 같은 평가셋에서 재야 한다.</p>
 
+<div class="verdict bad">
+  <b>레버가 있다는 말은 고칠 수 있다는 뜻이다.</b> 고쳐져 있다는 뜻이 아니다. 손대지 않은 분류기는 3절에서 L2 FPR이 가장 높았다.
+</div>
+
+<p>그래서 기본값은 이렇다. <strong>Binoculars를 기준선으로 먼저 잰다.</strong> 우리 분류기가 그보다 나은지를 묻는다.</p>
+
 <h2>2. hard negative mining</h2>
 
 <ol>
@@ -47,44 +53,78 @@
 
 <p>출처: <a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a>, Algorithm 1. 벤더 문서다.</p>
 
-<h2>3. 공개된 L2 숫자</h2>
+<h2>3. 같은 L2 글에서 잰 FPR</h2>
+
+<p><a href="https://aclanthology.org/2026.emnlp-industry.109/">Park, Jeong &amp; Kim 2026</a> (EMNLP Industry, 동료 심사). 교정 서비스 문서 쌍 135,389건. 비원어민 원고 → 원어민 교정본. 글쓴이와 내용은 고정, 문체만 변한다.</p>
 
 <div class="scroll-x">
 <table>
-  <tr><th>방법 · 대상</th><th class="n">결과</th><th>출처</th><th>신뢰</th></tr>
-  <tr><td>퍼플렉서티 계열 7개 · TOEFL 91편</td><td class="n">FPR 61.22%</td>
+  <tr><th>갈래</th><th>탐지기</th><th class="n">교정 전</th><th class="n">교정 후</th></tr>
+  <tr><td rowspan="4">토큰 통계</td><td>Log-rank</td><td class="n">100.0</td><td class="n">100.0</td></tr>
+  <tr><td>Log-likelihood</td><td class="n">99.8</td><td class="n">99.9</td></tr>
+  <tr><td>Entropy</td><td class="n">99.8</td><td class="n">99.9</td></tr>
+  <tr><td>GLTR</td><td class="n">99.9</td><td class="n">99.9</td></tr>
+  <tr><td rowspan="5">우도비</td><td><strong>Binoculars</strong></td><td class="n"><strong>0.0</strong></td><td class="n"><strong>0.1</strong></td></tr>
+  <tr><td>DetectLLM-LRR</td><td class="n">0.2</td><td class="n">0.3</td></tr>
+  <tr><td>DiVeye</td><td class="n">0.4</td><td class="n">0.6</td></tr>
+  <tr><td>BiScope</td><td class="n">0.6</td><td class="n">0.3</td></tr>
+  <tr><td>Fast-DetectGPT</td><td class="n">25.2</td><td class="n">31.6</td></tr>
+  <tr><td rowspan="3">지도학습 분류기</td><td><strong>RoBERTa</strong></td><td class="n"><strong>93.1</strong></td><td class="n"><strong>93.9</strong></td></tr>
+  <tr><td>RADAR</td><td class="n">88.3</td><td class="n">86.4</td></tr>
+  <tr><td>MAGE</td><td class="n">16.7</td><td class="n">7.6</td></tr>
+</table>
+</div>
+
+<p>모두 FPR(%)이다. 사람이 쓴 글이므로 0이어야 맞다. 조건: 탐지기를 <strong>손대지 않고</strong> 썼다. L2 글로 재학습한 것은 없다. 대상은 성인의 학술 원고다. 공저자 한 명이 데이터를 제공한 교정 업체 소속이다.</p>
+
+<h2>4. 그 밖의 숫자</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th>숫자</th><th>출처</th><th>신뢰</th></tr>
+  <tr><td>상용 탐지기 7개 · TOEFL 91편 평균 FPR 61.22%. 원어민 8학년 글에서는 거의 완벽.</td>
       <td><a href="https://arxiv.org/abs/2304.02819">Liang et al. 2023</a></td><td>동료 심사</td></tr>
-  <tr><td>Binoculars · EssayForum ESL</td><td class="n">정확도 99.67%</td>
+  <tr><td>Binoculars · EssayForum ESL 원본·문법 교정본 모두 정확도 99.67%.</td>
       <td><a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a></td><td>동료 심사</td></tr>
-  <tr><td>RoBERTa · 중국 대학 EFL 글로 학습, 같은 분포 평가</td><td class="n">문서 99.38%</td>
+  <tr><td>RoBERTa를 중국 대학 EFL 글로 학습하고 같은 분포에서 평가하면 문서 99.38%.</td>
       <td><a href="https://arxiv.org/abs/2304.07666">Liu et al. 2023</a></td><td>동료 심사</td></tr>
-  <tr><td>분류기 + hard negative mining · TOEFL 91편</td><td class="n">FPR 0%</td>
-      <td><a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a></td><td>벤더</td></tr>
-  <tr><td>같은 분류기 · ELLIPSE 8~12학년 ESL 3,907편</td><td class="n">거짓 양성 0건</td>
-      <td><a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a></td><td>벤더</td></tr>
-  <tr><td>같은 분류기 · ICNALE 아시아 대학생 5,600편</td><td class="n">FPR 0.09%</td>
-      <td><a href="https://arxiv.org/abs/2402.14873">Emi &amp; Spero 2024</a></td><td>벤더</td></tr>
+  <tr><td>RAID 리더보드는 <strong>FPR 5% 고정의 TPR</strong>로 매긴다. 공격 없음 기준 Binoculars 79.0.</td>
+      <td><a href="https://raid-bench.xyz/leaderboard">RAID</a></td><td>공개 벤치마크</td></tr>
+  <tr><td>Pangram 4 · ELLIPSE 0.000%, ICNALE 0.000%, TOEFL 0.000%.</td>
+      <td><a href="https://arxiv.org/abs/2607.27183">Pangram 4 보고서</a></td><td><strong>벤더</strong></td></tr>
+  <tr><td>Pangram 독립 검증. 최악 FPR 0.75%. <strong>L2 글은 포함되지 않았다.</strong></td>
+      <td><a href="https://bfi.uchicago.edu/wp-content/uploads/2025/09/BFI_WP_2025-116.pdf">Jabarian &amp; Imas 2025</a></td><td>워킹 페이퍼</td></tr>
 </table>
 </div>
 
-<p>같은 TOEFL 91편에서 61.22%와 0%가 모두 나왔다. 차별은 방법의 성질이 아니라 학습 데이터의 성질이다.</p>
+<p>주의 둘. RAID의 FPR 5%는 자체 사람 글 영역 8종에서 맞춘 값인데 그중 학습자 글은 없다. 그리고 리더보드 상위는 업체가 공개 평가셋에 직접 제출한 결과다.</p>
 
-<h2>4. 공개 L2 자료의 나이</h2>
+<h2>5. 공개 L2 말뭉치</h2>
 
 <div class="scroll-x">
 <table>
-  <tr><th>자료</th><th>글쓴이</th><th>우리와의 거리</th></tr>
-  <tr><td>TOEFL (Liang et al.)</td><td>TOEFL 응시자</td><td>성인</td></tr>
-  <tr><td>ICNALE</td><td>아시아 대학생</td><td>성인</td></tr>
-  <tr><td>ELLIPSE</td><td>미국 8~12학년 ESL</td><td>가장 가깝다</td></tr>
-  <tr><td>ArguGPT · WECCL</td><td>중국 대학생</td><td>성인</td></tr>
-  <tr><td><strong>한국 초등 EFL</strong></td><td>—</td><td><strong>아직 못 찾음</strong></td></tr>
+  <tr><th>말뭉치</th><th>글쓴이</th><th>받기</th><th>우리와의 거리</th></tr>
+  <tr><td><a href="https://github.com/scrosseye/ELLIPSE-Corpus">ELLIPSE</a></td>
+      <td>미국 8~12학년 ESL. 공개분 3,911편.</td>
+      <td>CC BY 4.0. 자유.</td>
+      <td>나이는 가깝다. <strong>모국어 정보가 없다.</strong> 미국 거주자다.</td></tr>
+  <tr><td><a href="https://language.sakura.ne.jp/icnale/">ICNALE</a></td>
+      <td>아시아 10개국 대학생. 한국 포함. 5,600편.</td>
+      <td>등록 필요. <strong>재배포 금지.</strong></td>
+      <td>성인이다. 주제가 두 개뿐이다.</td></tr>
+  <tr><td>TOEFL 91편</td><td>TOEFL 응시자</td><td>Liang et al. 공개</td><td>성인이다. 표본이 작다.</td></tr>
+  <tr><td><a href="https://arxiv.org/abs/2611.12487">PISA 2025 연구</a></td>
+      <td>독일 중등 15세 EFL 2,429명</td><td>논문만</td>
+      <td>나이가 가장 가깝다. 모국어가 독일어다.</td></tr>
+  <tr><td><strong>한국 초등 EFL</strong></td><td>—</td><td>—</td><td><strong>찾지 못했다.</strong></td></tr>
 </table>
 </div>
 
-<h2>5. 우리 모델에 물을 것</h2>
+<p>ELLIPSE는 Kaggle Feedback Prize 글이다. 2022년부터 공개돼 있어 탐지기 학습에 들어갔을 수 있다. 여기서 FPR이 0이어도 일반화의 근거가 되지 못한다.</p>
 
-<p><a href="https://github.com/nesto-ai/ai_anticheat">ai_anticheat</a>는 지도학습 분류기다. 레버가 있다. 순서대로 묻는다.</p>
+<h2>6. 우리 모델에 물을 것</h2>
+
+<p><a href="https://github.com/nesto-ai/ai_anticheat">ai_anticheat</a>는 지도학습 분류기다. 레버가 있다. 썼는지는 모른다. 순서대로 묻는다.</p>
 
 <ol>
   <li>음성 표본 224,406편 중 <strong>한국 초·중등 EFL 학생의 글이 몇 편인가</strong>.</li>
@@ -93,6 +133,7 @@
   <li>집단별 <a href="0000-glossary.html#likelihood-ratio">Λ+</a>는 얼마인가. 필요한 값은 <a href="0001-reading-detector-numbers.html">레퍼런스 0001</a>에 있다.</li>
   <li><code>proofread_ai</code>를 AI로 라벨한 것은 정책 결정이다. 교사에게 어떻게 설명하는가.</li>
   <li>생성 모델이 바뀌었을 때를 대비한 held-out 평가가 있는가.</li>
+  <li>같은 평가셋에서 Binoculars와 견주면 어느 쪽이 나은가.</li>
 </ol>
 
 <div class="footer">

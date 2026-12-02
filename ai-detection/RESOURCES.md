@@ -18,9 +18,22 @@
 - [Model card: openai-community/roberta-base-openai-detector](https://huggingface.co/openai-community/roberta-base-openai-detector)
   GPT-2 1.5B 출력으로 미세조정한 RoBERTa-base. MIT. 카드는 Hugging Face 팀이 씀. ChatGPT 글에 쓰지 말 것, 부정행위 고발("undergraduates")에 쓰지 말 것. Use for: 지도학습 분류기의 한계 사례.
 
-#### 기준 분포를 바꾸는 쪽
+#### L2·EFL에서 갈래를 비교한 자료
+- [Paper: Park, Jeong & Kim (2026), "Style as a Confound: False Positives in AI Detection of Non-Native Academic Writing", EMNLP 2026 Industry](https://aclanthology.org/2026.emnlp-industry.109/) · [preprint](https://arxiv.org/abs/2608.26710)
+  **지금 가장 좋은 자료.** 동료 심사. 중앙대 연구진. 교정 서비스 문서 쌍 135,389건(2018~2025), 비원어민 원고 → 원어민 교정본. 글쓴이·내용 고정, 문체만 변함. 탐지기 13개 FPR 0.0~100.0%. Table 3 (2018~2022): 토큰 통계 Log-rank 100.0 / GLTR 99.9, 우도비 **Binoculars 0.0** / BiScope 0.6 / Fast-DetectGPT 25.2, 분류기 **RoBERTa 93.1** / RADAR 88.3 / MAGE 16.7. **조건: 모두 off-the-shelf, L2 재학습 없음.** 대상은 성인 학술 원고. ⚠️ 공저자 1명이 데이터 제공 교정 업체(Wordvice) 소속. Use for: 갈래별 L2 위험, Binoculars 기준선 근거.
+- [Preprint: Schaller et al. (2026), "Detecting AI-Authored Text in Authentic Student Writing: Evidence from PISA 2025"](https://arxiv.org/abs/2611.12487)
+  우리 대상에 가장 가까운 연구. 독일 중등 15세 EFL 학생 2,429명, 에세이 3,303편. **키 입력·붙여넣기 로그로 정답을 확보**했다. 라벨 설계를 빌릴 것. 저자들도 단독 근거·개인 처분에 쓰지 말라고 권고. 프리프린트. Use for: 평가셋 라벨 확보 방법, 중등 연령대 근거.
+- [Paper: Al Ali, Helcl & Libovický (2026), EACL 2026 SRW](https://aclanthology.org/2026.eacl-srw.20.pdf)
+  반대 방향 증거. **체코어** 비원어민 글에서는 퍼플렉서티가 더 낮지 않았고 갈래 3종에서 체계적 편향을 찾지 못했다. 영어가 아니므로 우리에게 그대로 옮겨지지 않는다. Use for: 2023년 편향 결과를 법칙으로 읽지 않기.
+- [Paper: Li & Wan (2025), "Who Writes What", ACL 2025](https://aclanthology.org/2025.acl-long.1292/)
+  ICNALE를 사람 글로 쓴 동료 심사 연구. CEFR 수준과 언어 환경이 탐지 정확도에 영향. 단 결과 변수는 **FPR 5% 고정에서의 AI측 정확도**이지 집단별 FPR이 아니다. Table 5(naive threshold FPR): GLTR 100%, LLMDet 97.9%, Fast-DetectGPT 47.3%, Binoculars 0.07%. Use for: 문턱을 안 정하면 벌어지는 일.
+
+### 기준 분포를 바꾸는 쪽
 - [Tech report: Emi & Spero (2024), "Technical Report on the Pangram AI-Generated Text Classifier"](https://arxiv.org/abs/2402.14873)
-  **벤더 문서다** (Pangram Labs). 그대로 믿지 않는다. 쓸 것은 방법이다. hard negative mining (Algorithm 1): 학습 → 사람 글에서 거짓 양성 수집 → 그 글의 AI 판본 생성 → 재학습. holdout 거짓 양성 100~1,000배 감소 주장. L2: TOEFL 91편 FPR 0%, ELLIPSE(미국 8~12학년 ESL 3,907편) 거짓 양성 0건, ICNALE(아시아 대학생 5,600편) 0.09%. 저자도 단독 근거로 쓰지 말라고 적음. Use for: EFL FPR을 낮추는 실제 기법, 우리 음성 표본 설계.
+  **벤더 문서다** (Pangram Labs). 그대로 믿지 않는다. 쓸 것은 방법이다. hard negative mining (Algorithm 1): 학습 → 사람 글에서 거짓 양성 수집 → 그 글의 AI 판본 생성 → 재학습. holdout 거짓 양성 100~1,000배 감소 주장. 후속 [Pangram 4 보고서](https://arxiv.org/abs/2607.27183) §5.7: ELLIPSE 3,899편 0.000%, ICNALE 5,593편 0.000%, TOEFL 89편 0.000%. [GPTZero 보고서](https://arxiv.org/abs/2602.13042) §5.4도 학습자 말뭉치 5종에서 0.00%. 저자도 단독 근거로 쓰지 말라고 적음.
+  ⚠️ **인과는 증명되지 않았다.** 독립 재현이 없고, 두 업체가 같은 공개 말뭉치를 쓰며(학습 오염 가능), L2 자료를 빼면 FPR이 오르는지 보인 ablation이 없다. Use for: EFL FPR을 낮추는 기법, 우리 음성 표본 설계. 주장이 아니라 방법을 빌린다.
+- [Working paper: Jabarian & Imas (2025), "Artificial Writing and Automated Detection", BFI WP 2025-116](https://bfi.uchicago.edu/wp-content/uploads/2025/09/BFI_WP_2025-116.pdf)
+  Pangram의 유일한 독립 검증. 시카고 부스. 동료 심사 전. 이해관계 없음을 명시. 사람 글 1,992편 — 뉴스·블로그·이력서·Yelp·아마존 리뷰·고전 소설. **L2 글은 한 편도 없다.** Pangram 최악 FPR 0.75%(아마존 리뷰 0.50%, 식당 리뷰 0.75%), RoBERTa는 30~78%. Use for: "독립 검증됨"이라는 말의 범위를 좁히기.
 
 ## 베이즈·판정 층
 - [Preprint: Khan (2026), "The Base-Rate Trap in Generative AI Text Detection"](https://doi.org/10.21203/rs.3.rs-10547782/v1)
@@ -42,7 +55,7 @@
   2023-07-20 "low rate of accuracy"로 중단. Use for: 이 문제가 어렵다는 1차 근거.
 
 ## Wisdom (Communities)
-- [RAID leaderboard / GitHub issues](https://github.com/liamdugan/raid) — 탐지기 비교를 공개 기준으로 맞춰 볼 수 있다.
+- [RAID leaderboard](https://raid-bench.xyz/leaderboard) / [GitHub](https://github.com/liamdugan/raid) — 기본 정렬은 **TPR@FPR=5%**, 대안은 TPR@FPR=1%와 AUROC. 공격 없음 기준 Binoculars 79.0 / AUROC 0.844(불완전 제출이라 메인 집계에서 제외됨). Pangram은 제출된 적이 없다. ⚠️ 상위권은 업체가 공개 평가셋에 직접 제출한 결과이고, 5% FPR을 맞춘 사람 글 영역 8종에 **학습자 글이 없다**.
 - [Kaggle: LLM - Detect AI Generated Text 대회 토론](https://www.kaggle.com/competitions/llm-detect-ai-generated-text/discussion) — 학생 에세이 탐지 실전 기록. 상위 해법 글이 남아 있다 (미검증: 데이터 출처·라이선스는 대회 Data 페이지에서 확인할 것).
 - HuggingFace Forums — 모델 실행 문제.
 
@@ -51,5 +64,8 @@
   TOEFL·ICNALE·WECCL은 성인, ELLIPSE가 미국 8~12학년으로 가장 가깝다.
 - 문법 교정 도구(Grammarly 등)로 다듬은 글을 어떻게 라벨할지 다룬 고신뢰 자료가 없다.
 - 탐지 결과를 교사에게 보여 줄 때의 UX·정책 연구.
-- Pangram의 L2 수치를 독립적으로 검증한 자료. 벤더 보고서 외에 확인한 것이 아직 없다.
+- Pangram·GPTZero의 L2 수치를 독립적으로 재현한 자료. 없다. 유일한 독립 검증(BFI WP)에는 L2 글이 없다.
+- ELLIPSE·ICNALE를 사람 글로 써서 탐지기를 평가한 **독립** 연구. 벤더 보고서뿐이다.
+- "L2 글을 학습에 넣으면 L2 FPR이 내려간다"를 직접 보인 동료 심사 연구. ablation이 없다.
+- Pangram이 주장하는 "University of Maryland 제3자 검증". 출처를 찾지 못했다. 인용하지 않는다.
 - 사내 `ai_anticheat`의 음성 표본 224,406편 중 한국 초·중등 EFL 글의 비중. 모델 카드에 없다.
