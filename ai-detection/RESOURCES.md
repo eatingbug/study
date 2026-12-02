@@ -20,7 +20,9 @@
 
 #### L2·EFL에서 갈래를 비교한 자료
 - [Paper: Park, Jeong & Kim (2026), "Style as a Confound: False Positives in AI Detection of Non-Native Academic Writing", EMNLP 2026 Industry](https://aclanthology.org/2026.emnlp-industry.109/) · [preprint](https://arxiv.org/abs/2608.26710)
-  **지금 가장 좋은 자료.** 동료 심사. 중앙대 연구진. 교정 서비스 문서 쌍 135,389건(2018~2025), 비원어민 원고 → 원어민 교정본. 글쓴이·내용 고정, 문체만 변함. 탐지기 13개 FPR 0.0~100.0%. Table 3 (2018~2022): 토큰 통계 Log-rank 100.0 / GLTR 99.9, 우도비 **Binoculars 0.0** / BiScope 0.6 / Fast-DetectGPT 25.2, 분류기 **RoBERTa 93.1** / RADAR 88.3 / MAGE 16.7. **조건: 모두 off-the-shelf, L2 재학습 없음.** 대상은 성인 학술 원고. ⚠️ 공저자 1명이 데이터 제공 교정 업체(Wordvice) 소속. Use for: 갈래별 L2 위험, Binoculars 기준선 근거.
+  **지금 가장 좋은 자료.** 동료 심사. 중앙대 연구진. 교정 서비스 문서 쌍 135,389건(2018~2025), 비원어민 원고 → 원어민 교정본. 글쓴이·내용 고정, 문체만 변함. 탐지기 13개 FPR 0.0~100.0%. Table 3 (2018~2022): 토큰 통계 Log-rank 100.0 / GLTR 99.9, 우도비 **Binoculars 0.0** / BiScope 0.6 / Fast-DetectGPT 25.2, 분류기 **RoBERTa 93.1** / RADAR 88.3 / MAGE 16.7. **조건 셋: (1) 탐지기 13개를 모두 문턱 0.5에서 잘랐다 — 권장 문턱 아님, (2) AUROC 미보고라 문턱 무관 비교가 없음, (3) 어느 갈래가 본질적으로 낫다고 주장하지 않음.** 저자들도 "문턱 규약과 함께 해석하라"고 적었다. 절대 FPR을 그대로 인용하면 안 된다.
+  **문턱과 무관하게 남는 것**: 사람 글을 교정만 해도 AI 점수가 움직였고, 같은 교정에 올린 탐지기와 내린 탐지기가 갈렸다. 짝 비교라 방향이 남는다. 이것이 제목의 "Style as a Confound"다.
+  모두 off-the-shelf이며 L2 재학습 없음. 대상은 성인 학술 원고. ⚠️ 공저자 1명이 데이터 제공 교정 업체(Wordvice) 소속. Use for: 갈래별 L2 위험, Binoculars 기준선 근거.
 - [Preprint: Schaller et al. (2026), "Detecting AI-Authored Text in Authentic Student Writing: Evidence from PISA 2025"](https://arxiv.org/abs/2611.12487)
   우리 대상에 가장 가까운 연구. 독일 중등 15세 EFL 학생 2,429명, 에세이 3,303편. **키 입력·붙여넣기 로그로 정답을 확보**했다. 라벨 설계를 빌릴 것. 저자들도 단독 근거·개인 처분에 쓰지 말라고 권고. 프리프린트. Use for: 평가셋 라벨 확보 방법, 중등 연령대 근거.
 - [Paper: Al Ali, Helcl & Libovický (2026), EACL 2026 SRW](https://aclanthology.org/2026.eacl-srw.20.pdf)
