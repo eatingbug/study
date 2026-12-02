@@ -167,6 +167,30 @@ Binoculars 저장소는 **2024-05-14 이후 커밋이 없다.** Falcon-7B 관찰
 원어민 전문 글에서 24%다. EFL 글에서는 미측정. 쓸 거면 `ai_anticheat`의 feature 하나로 넣는 쪽.
 실험 비용이 $0.01이라 평가 계획 3~4단계에 Binoculars와 나란히 넣으면 된다. 버전 고정 필수.
 
+## Azure의 decision model (2026-12-02 조사)
+
+| | Microsoft-Decision-1.1 | Azure OpenAI Decisions API (gpt-6-luna) | Jev |
+|---|---|---|---|
+| Azure 제공 | Foundry 카탈로그, GA 2026-11-17, Gemma 4 26B 기반 | `/openai/v1/decisions`, GA 2026-10-22 | **없음** (TypeSafe API만) |
+| Korea Central | **Data Zone Standard (APAC)** | Global Standard만 | — |
+| 가격 | 1.0은 $0.042/MTok, 1.1 미확인 | $0.10/MTok (OpenAI 기준) | $0.042/MTok |
+| Azure Batch | 없음 | 미확인 | — |
+| 입력 logprob | 없음 | 없음 | 없음 |
+| 미세조정 | 없음 | 없음 | 없음 |
+
+- **후보는 Decision-1.1 하나다.** APAC 안에서 처리되는 유일한 decision model.
+  "Data Zone APAC"은 한국만이 아니라 APAC 전체(호주·일본·싱가포르·인도 포함)다.
+  Microsoft가 사전 통지 없이 리전을 추가할 수 있다. 법무 검토에 이 문장을 넣는다.
+- **2026-11-01 이후 출시 모델은 Modified Abuse Monitoring(opt-out)이 없다.** 1.1이 해당한다.
+  학생 글이 사람 검토용으로 저장될 수 있고 끌 수 없다.
+- Microsoft 문서 스스로 "익숙한 과제 유형에서 calibration이 가장 강하다", "절대 확률보다 순위·문턱용으로 써라",
+  "질문 문구와 선택지 순서에 따라 점수가 바뀐다", "개인에 대한 결정의 단독 근거로 쓰지 말라".
+- 주입 공격: Decision-1(1.0) 성공률 56~57%. AI 탐지·L2 측정값은 세 모델 모두 없음.
+- **Azure OpenAI는 입력 토큰 logprob를 주지 않는다** (출력 토큰만). Binoculars류는 자체 호스팅 필수.
+- **Foundry 미세조정은 한국 레지던시 불가** (Data zone은 US만, Global은 레지던시 없음).
+  잔류 레지던시 경로: Azure ML에 DeBERTa/RoBERTa 또는 Binoculars를 Korea Central로 자체 호스팅.
+  Korea Central의 GPU 쿼터·managed endpoint 지원은 미확인.
+
 ## 로드맵 (초안 — 학습기록에 따라 바뀐다)
 
 1. **0001 점수와 문턱** — 탐지기는 점수 하나와 문턱 하나다. FPR·TPR, 그리고 EFL 거짓 양성.
