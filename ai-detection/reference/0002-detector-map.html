@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 0002 — 탐지기 지도</title>
+<meta name="index-gloss" content="탐지기 세 갈래의 준비물과 약점, Binoculars 점수의 식, 오픈소스 후보 표.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">Reference 0002 · 레슨 0002에서</p>
+  <h1>탐지기 지도</h1>
+  <p class="standfirst">새 탐지기 이름을 들었을 때 펴 보는 문서입니다. 갈래 표 하나, 식 하나, 후보 표 하나가 있습니다.</p>
+</header>
+
+<h2>1. 세 갈래</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th>갈래</th><th>점수를 만드는 법</th><th>준비할 것</th><th>약점</th><th>근거</th></tr>
+  <tr><td><a href="0000-glossary.html#zero-shot"><strong>제로샷 탐지기</strong></a></td>
+      <td>언어 모델의 확률로 계산한다. 학습하지 않는다.</td>
+      <td>언어 모델을 돌릴 컴퓨터</td>
+      <td>동의어 바꾸기 공격에 약하다.</td>
+      <td><a href="https://arxiv.org/abs/2405.07940">RAID</a> Table 6</td></tr>
+  <tr><td><a href="0000-glossary.html#classifier"><strong>지도학습 분류기</strong></a></td>
+      <td>라벨 붙은 글로 미세조정한 모델이 낸다.</td>
+      <td>라벨 붙은 글, 학습 과정</td>
+      <td>보지 못한 생성 모델과 주제에 약하다.</td>
+      <td><a href="https://arxiv.org/abs/2405.07940">RAID</a> Finding 5</td></tr>
+  <tr><td><a href="0000-glossary.html#commercial-api"><strong>상용 탐지 API</strong></a></td>
+      <td>업체 서버가 낸다. 안쪽은 볼 수 없다.</td>
+      <td>계약, 비용, 개인정보 검토</td>
+      <td>숫자는 업체 주장이다.</td>
+      <td><a href="https://arxiv.org/abs/2306.15666">Weber-Wulff et al.</a></td></tr>
+</table>
+</div>
+
+<h2>2. Binoculars 점수</h2>
+
+<div class="formula">
+  <span class="lead">점수</span> = log 퍼플렉서티 ÷ log 교차 퍼플렉서티<br>
+  <span class="lead">판정</span> 점수 &lt; 문턱이면 AI
+</div>
+
+<ul>
+  <li>분자는 한 언어 모델이 글의 실제 다음 단어에 놀란 정도다. 논문의 식 2다.</li>
+  <li>분모는 두 언어 모델의 다음 단어 예측이 서로 얼마나 어긋나는지의 평균이다. 논문의 식 3이다.</li>
+  <li>나누면 주제의 낯섦이 지워진다. 이것이 <a href="0000-glossary.html#capybara">카피바라 문제</a>의 해법이다.</li>
+  <li>저장소의 문턱은 Falcon-7B와 Falcon-7B-Instruct로 정했다. 다른 모델 쌍을 쓰면 문턱을 다시 정해야 한다.</li>
+</ul>
+
+<p>출처: <a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a> 3절, <a href="https://github.com/ahans30/Binoculars">Binoculars README</a>.</p>
+
+<h2>3. 오픈소스 후보</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th>탐지기</th><th>갈래</th><th>기본 모델</th><th>라이선스</th><th>문서의 경고</th></tr>
+  <tr><td><a href="https://github.com/ahans30/Binoculars">Binoculars</a></td>
+      <td>제로샷</td><td>Falcon-7B 쌍</td><td>BSD-3-Clause</td>
+      <td>소비자 제품이 아니다. 사람의 감독 없이 쓰지 말 것.</td></tr>
+  <tr><td><a href="https://github.com/baoguangsheng/fast-detect-gpt">Fast-DetectGPT</a></td>
+      <td>제로샷</td><td>gpt-neo-2.7B</td><td>MIT</td>
+      <td>README에서 찾지 못함.</td></tr>
+  <tr><td><a href="https://huggingface.co/openai-community/roberta-base-openai-detector">RoBERTa OpenAI 탐지기</a></td>
+      <td>분류기</td><td>RoBERTa-base, GPT-2 글로 학습</td><td>MIT</td>
+      <td>ChatGPT 글에 쓰지 말 것. 부정행위 고발에 쓰지 말 것. 카드 작성자는 Hugging Face 팀.</td></tr>
+</table>
+</div>
+
+<h2>4. 인용할 수 있는 숫자</h2>
+
+<div class="scroll-x">
+<table>
+  <tr><th>숫자</th><th>출처</th></tr>
+  <tr><td>RoBERTa GPT-2 분류기: GPT-2 글 95% 이상, 다른 모델의 글은 60%를 거의 넘지 못함.</td>
+      <td><a href="https://arxiv.org/abs/2405.07940">RAID</a> Finding 5</td></tr>
+  <tr><td>Binoculars 정확도: 공격 없음 79.6 → 동의어 공격 43.5.</td>
+      <td><a href="https://arxiv.org/abs/2405.07940">RAID</a> Table 6</td></tr>
+  <tr><td>Binoculars: ESL 에세이 원본과 문법 교정본에서 정확도 모두 99.67%.</td>
+      <td><a href="https://arxiv.org/abs/2401.12070">Hans et al. 2024</a> 5.2절</td></tr>
+  <tr><td>Fast-DetectGPT: DetectGPT 대비 "relative around 75%" 개선, 340배 빠름. 개선율은 (새 값 − 옛 값) ÷ (1 − 옛 값)이다.</td>
+      <td><a href="https://arxiv.org/abs/2310.05130">Bao et al. 2024</a></td></tr>
+</table>
+</div>
+
+<div class="footer">
+  <h3>이어지는 곳</h3>
+  <ul>
+    <li><a href="../lessons/0002-detector-map.html">레슨 0002 — 탐지기 지도</a></li>
+    <li><a href="0000-glossary.html">레퍼런스 0000 — 용어집</a></li>
+    <li><a href="0001-reading-detector-numbers.html">레퍼런스 0001 — 탐지기 숫자 읽는 법</a></li>
+  </ul>
+</div>
+
+</body>
+</html>

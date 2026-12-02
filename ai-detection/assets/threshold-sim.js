@@ -20,6 +20,15 @@
    그 밖의 집단    → 그 집단의 깃발 비율은 거짓 양성 비율(FPR)이다.
    "toggle": true  → 체크박스로 켜고 끈다 (처음에는 꺼져 있다).
    분포는 정규분포다. 실제 데이터가 아니라 설명용 합성 분포다.
+
+   ---- 선택 기능 -------------------------------------------
+   data-shift='[{"key":"efl","label":"음성 표본에 EFL 글 넣기","min":0,"max":0.9}]'
+     그 집단의 평균을 미는 슬라이더를 단다. 문턱이 아니라 분포를
+     움직이는 레버다. 재학습으로 분포가 옮겨지는 것을 보여 준다.
+
+   data-lr="true"
+     집단마다 양성 우도비 Λ+ = TPR ÷ FPR 을 함께 읽어 준다.
+     AI 집단이 있어야 계산된다.
    ============================================================ */
 
 (function () {
@@ -67,10 +76,20 @@
     var step = Number(root.getAttribute('data-step') || 0.05);
     var thr = Number(root.getAttribute('data-start') || (min + max) / 2);
 
+    var shifts = JSON.parse(root.getAttribute('data-shift') || '[]');
+    var showLR = root.getAttribute('data-lr') === 'true';
+
     groups.forEach(function (g, i) {
       g.color = COLORS[g.key] || FALLBACK[i % FALLBACK.length];
       g.on = !g.toggle;
+      g.mu0 = g.mu;
+      g.shift = 0;
     });
+
+    function byKey(k) {
+      return groups.filter(function (g) { return g.key === k; })[0];
+    }
+    var aiGroup = groups.filter(function (g) { return g.ai; })[0];
 
     // ---- 그림 ----
     var W = 600, H = 190, PAD = 22;
@@ -87,15 +106,18 @@
     svg.appendChild(flagZone);
 
     groups.forEach(function (g) {
+      g.path = svgEl('polyline', { fill: 'none', stroke: g.color, 'stroke-width': 2.2 });
+      svg.appendChild(g.path);
+    });
+
+    function drawPath(g) {
       var pts = [];
       for (var i = 0; i <= 200; i++) {
         var v = min + (max - min) * i / 200;
-        pts.push(X(v).toFixed(1) + ',' + Y(pdf(v, g.mu, g.sd)).toFixed(1));
+        pts.push(X(v).toFixed(1) + ',' + Y(pdf(v, g.mu + g.shift, g.sd)).toFixed(1));
       }
-      g.path = svgEl('polyline', { points: pts.join(' '), fill: 'none', stroke: g.color,
-        'stroke-width': 2.2 });
-      svg.appendChild(g.path);
-    });
+      g.path.setAttribute('points', pts.join(' '));
+    }
 
     svg.appendChild(svgEl('line', { x1: PAD, x2: W - PAD, y1: H - PAD, y2: H - PAD, class: 'tsim-axis' }));
     var lo = svgEl('text', { x: PAD, y: H - 4, class: 'tsim-tick' });
@@ -121,6 +143,26 @@
     ctl.appendChild(lab); ctl.appendChild(range);
     root.appendChild(ctl);
 
+    shifts.forEach(function (s) {
+      var g = byKey(s.key);
+      if (!g) return;
+      var c = el('div', { class: 'control' });
+      var l = el('label');
+      l.appendChild(el('span', {}, s.label || (g.label + ' 분포 밀기')));
+      var v = el('span', { class: 'val' });
+      l.appendChild(v);
+      var r = el('input', { type: 'range', min: s.min != null ? s.min : 0,
+        max: s.max != null ? s.max : 1, step: s.step || 0.05, value: 0,
+        'aria-label': s.label || g.label });
+      r.addEventListener('input', function () {
+        g.shift = Number(r.value);
+        paint();
+      });
+      g.shiftOut = v;
+      c.appendChild(l); c.appendChild(r);
+      root.appendChild(c);
+    });
+
     var toggles = groups.filter(function (g) { return g.toggle; });
     if (toggles.length) {
       var tw = el('div', { class: 'tsim-toggles' });
@@ -144,6 +186,16 @@
       m.appendChild(g.k); m.appendChild(g.v);
       g.metric = m;
       out.appendChild(m);
+
+      if (showLR && !g.ai && aiGroup) {
+        var lm = el('div', { class: 'metric' });
+        lm.appendChild(el('span', { class: 'k' }, g.label + ' · 우도비 Λ+'));
+        g.lrv = el('span', { class: 'v' });
+        g.lrv.style.color = g.color;
+        lm.appendChild(g.lrv);
+        g.lrMetric = lm;
+        out.appendChild(lm);
+      }
     });
     root.appendChild(out);
 
@@ -155,10 +207,18 @@
       tag.setAttribute('text-anchor', 'end');
       flagZone.setAttribute('x', PAD);
       flagZone.setAttribute('width', Math.max(0, x - PAD));
+      var tpr = aiGroup ? cdf(thr, aiGroup.mu + aiGroup.shift, aiGroup.sd) : 0;
       groups.forEach(function (g) {
+        drawPath(g);
         g.path.style.display = g.on ? '' : 'none';
         g.metric.style.display = g.on ? '' : 'none';
-        g.v.textContent = pct(cdf(thr, g.mu, g.sd));
+        var rate = cdf(thr, g.mu + g.shift, g.sd);
+        g.v.textContent = pct(rate);
+        if (g.shiftOut) g.shiftOut.textContent = '+' + g.shift.toFixed(2);
+        if (g.lrMetric) {
+          g.lrMetric.style.display = g.on ? '' : 'none';
+          g.lrv.textContent = rate > 0 ? (tpr / rate).toFixed(0) : '∞';
+        }
       });
     }
 
